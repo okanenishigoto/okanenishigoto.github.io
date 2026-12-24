@@ -165,6 +165,23 @@
   .notes h2{font-size:14px;font-weight:700;border-left:4px solid var(--line);padding-left:8px;margin:0 0 6px;color:var(--ink2)}
   .notes ul{margin:0;padding-left:20px}
   .notes li{font-size:12.5px;line-height:1.7;color:var(--ink2);margin-bottom:4px}
+
+  /* 結果の下の「次の一歩」（広告・控えめ） */
+  .nextstep{margin-top:12px;background:var(--card2);border:1px solid var(--line);
+    border-radius:8px;padding:10px 12px}
+  .nextstep .ns-label{font-weight:700;font-size:13px;color:var(--ink2);
+    display:flex;align-items:center;gap:6px}
+  .prtag{background:transparent;border:1px solid var(--line);color:var(--ink2);
+    font-weight:400;font-size:11px;padding:0 6px;border-radius:4px}
+  .nextstep p{font-size:13.5px;line-height:1.7;margin:4px 0 6px;color:var(--ink2)}
+  .nextstep p:last-child{margin-bottom:0}
+  .nextstep a{font-weight:700;color:var(--ink)}
+  .nextstep + .nextstep{margin-top:8px}
+  .nextslots{margin-top:8px;border:1px dashed var(--line);border-radius:8px;
+    padding:8px 12px;color:var(--ink2)}
+  .nextslots .ns-label{font-weight:700;font-size:12px;color:var(--ink2);margin-bottom:2px}
+  .nextslots p{font-size:12.5px;line-height:1.7;margin:0}
+  .nextslots .slot{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -255,6 +272,23 @@
       <div class="res-amount" id="finalLoss">—</div>
       <div class="res-note" id="noteLoss"></div>
     </div>
+  </div>
+
+  <!-- 次の一歩（広告）：結果の直下 -->
+  <p class="nextlead">現金のままでは、買える量が減っていく結果でした。減らさないためには、お金に働いてもらう方法があります。</p>
+  <div class="nextstep">
+    <div class="ns-label">次の一歩：証券会社 <span class="prtag">PR</span></div>
+    <p>こんな方へ：老後の備えを、税金の優遇を受けながら少しずつ積み立てたい方。松井証券のiDeCo（個人型確定拠出年金）です。iDeCoは原則60歳まで引き出せない仕組みなので、無理のない金額から始めることが大切です。仕組みが分かれば、老後の備えが目に見える形になります。</p>
+    <p><a href="https://px.a8.net/svt/ejp?a8mat=4BIYCU+E68I7M+3XCC+BWVTE" rel="nofollow">iDeCo</a><img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIYCU+E68I7M+3XCC+BWVTE" alt="">（広告）</p>
+  </div>
+  <div class="nextstep">
+    <div class="ns-label">次の一歩：家計の見直し・FP相談 <span class="prtag">PR</span></div>
+    <p>こんな方へ：老後資金がいくら要るか不安な方、保険や家計の見直しを考えている方。まずは無料相談で、自分の数字を確かめるところから始められます。相談したからといって、契約しなければいけないわけではありません。数字が見えれば、次にどうすればいいかが見えてきます。</p>
+    <p><a href="https://px.a8.net/svt/ejp?a8mat=4BIYCU+E51N02+4GN2+1NJK7M" rel="nofollow">老後資金・資産形成をFPに無料相談</a><img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BIYCU+E51N02+4GN2+1NJK7M" alt="">（広告）</p>
+  </div>
+  <div class="nextslots">
+    <div class="ns-label">これからの次の一歩</div>
+    <p><span class="slot" data-slot="hoken-minaoshi">保険の見直し（準備中）</span></p>
   </div>
 
   <!-- グラフ -->

@@ -270,6 +270,23 @@
   .notes h2{font-size:14px;font-weight:700;border-left:4px solid var(--line);padding-left:8px;margin:0 0 6px;color:var(--ink2)}
   .notes ul{margin:0;padding-left:20px}
   .notes li{font-size:12.5px;line-height:1.7;color:var(--ink2);margin-bottom:4px}
+
+  /* 結果の下の「次の一歩」（広告・控えめ） */
+  .nextstep{margin-top:12px;background:var(--card2);border:1px solid var(--line);
+    border-radius:8px;padding:10px 12px}
+  .nextstep .ns-label{font-weight:700;font-size:13px;color:var(--ink2);
+    display:flex;align-items:center;gap:6px}
+  .prtag{background:transparent;border:1px solid var(--line);color:var(--ink2);
+    font-weight:400;font-size:11px;padding:0 6px;border-radius:4px}
+  .nextstep p{font-size:13.5px;line-height:1.7;margin:4px 0 6px;color:var(--ink2)}
+  .nextstep p:last-child{margin-bottom:0}
+  .nextstep a{font-weight:700;color:var(--ink)}
+  .nextstep + .nextstep{margin-top:8px}
+  .nextslots{margin-top:8px;border:1px dashed var(--line);border-radius:8px;
+    padding:8px 12px;color:var(--ink2)}
+  .nextslots .ns-label{font-weight:700;font-size:12px;color:var(--ink2);margin-bottom:2px}
+  .nextslots p{font-size:12.5px;line-height:1.7;margin:0}
+  .nextslots .slot{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -547,6 +564,13 @@
       <div class="stat"><div class="k">中央値の年率</div><div class="v" id="statRate">―</div></div>
     </div>
     <p class="result-sub">金額は万円単位で表示しています（1万円未満は四捨五入）。</p>
+  </div>
+
+  <!-- 次の一歩（広告）：結果の直下 -->
+  <p class="nextlead">使い方の見通しが見える結果でした。暮らしを楽にするものの紹介です。</p>
+  <div class="nextslots">
+    <div class="ns-label">これからの次の一歩</div>
+    <p><span class="slot" data-slot="osoji">お掃除サービス（準備中）</span>、<span class="slot" data-slot="okane-tsukau">お金を使う（準備中）</span>、<span class="slot" data-slot="ryoko">旅行（準備中）</span>、<span class="slot" data-slot="sonaeru">備える・終活（準備中）</span></p>
   </div>
 
   <!-- グラフ -->
