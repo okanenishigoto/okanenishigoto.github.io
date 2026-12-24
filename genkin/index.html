@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>現金の目減りシミュレーション｜お金に仕事をさせる人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f4;
+    --card:#ffffff;
+    --card2:#f4f7f8;
+    --ink:#16222b;
+    --ink2:#43545f;
+    --line:#d3dde1;
+    --accent:#0a5c46;
+    --accent-ink:#ffffff;
+    --accent-soft:#e0f0ea;
+    --warn:#a33b2e;
+    --focus:#0a5c46;
+    --c-nominal:#1b6ca8;
+    --c-real:#c0392b;
+    --shadow:0 1px 3px rgba(16,34,43,.10),0 8px 24px rgba(16,34,43,.06);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1419;
+      --card:#18222b;
+      --card2:#1f2c37;
+      --ink:#eef4f6;
+      --ink2:#aebfc7;
+      --line:#33434e;
+      --accent:#2fbf9b;
+      --accent-ink:#06231b;
+      --accent-soft:#173c32;
+      --warn:#ff9a8a;
+      --focus:#2fbf9b;
+      --c-nominal:#7ab3e6;
+      --c-real:#ff9a8a;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+  body{overflow-x:hidden}
+  img,svg,input,select,textarea{max-width:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+    font-size:16px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{width:100%;max-width:680px;margin:0 auto;padding:12px 12px 32px;box-sizing:border-box}
+  main>*,section.card,.result-card{min-width:0;max-width:100%}
+  .backlink{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;margin:2px 0 8px}
+  h1{font-size:22px;line-height:1.3;font-weight:900;margin:4px 0 6px;letter-spacing:.01em}
+  h1::after{content:"";display:block;height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,var(--c-nominal) 0 50%,var(--c-real) 50% 100%)}
+  .lead{color:var(--ink2);font-size:15px;margin:0 0 12px;line-height:1.65}
+  .lead strong{color:var(--ink)}
+  section.card{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    box-shadow:var(--shadow);padding:14px 14px;margin:0 0 10px;
+  }
+  h2{font-size:17px;font-weight:900;margin:0 0 3px;line-height:1.35;border-left:5px solid var(--accent);padding-left:9px}
+  .sec-note{color:var(--ink2);font-size:13px;margin:0 0 10px;line-height:1.6}
+  .field{padding:12px 0 8px;border-top:1px dashed var(--line)}
+  .field:first-of-type{border-top:none;padding-top:2px}
+  label.field{display:block}
+  .flabel{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+  .fhelp{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:2px;line-height:1.55}
+  .money-wrap{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .money-wrap input{
+    flex:1 1 auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:18px;font-weight:700;
+    padding:7px 10px;min-height:42px;border:2px solid var(--line);border-radius:6px;
+    background:var(--card);color:var(--ink);text-align:right;
+  }
+  .money-wrap .unit{font-weight:700;font-size:14px;white-space:nowrap}
+  input:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  input[type="range"]{width:100%;accent-color:var(--accent);height:36px;cursor:pointer}
+  .range-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:40px;
+    border:2px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);padding:7px 14px;
+  }
+  .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  /* 物価上昇率のボタン */
+  .rate-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+  @media(max-width:480px){.rate-btns{grid-template-columns:1fr}}
+  .rate-btn{
+    font:inherit;border:2px solid var(--line);background:var(--card);color:var(--ink);
+    font-size:17px;font-weight:900;padding:10px;border-radius:6px;cursor:pointer;min-height:52px;line-height:1.35;
+  }
+  .rate-btn small{display:block;font-size:12.5px;font-weight:700;color:var(--ink2)}
+  .rate-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .rate-btn.active small{color:var(--accent)}
+  /* 結果へ移動するボタン */
+  .recalc-btn{
+    display:block;width:100%;min-height:52px;margin:0 0 10px;padding:10px 14px;
+    font:inherit;font-size:18px;font-weight:900;line-height:1.3;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:6px;
+    box-shadow:var(--shadow);
+  }
+  .recalc-btn span{display:block;font-size:12px;font-weight:400;opacity:.88;margin-top:2px}
+  .recalc-btn:active{transform:scale(.99)}
+  /* 結果 */
+  .result-card{
+    background:#173f63;color:#fff;border-radius:6px;padding:16px 14px;margin:0 0 10px;
+    box-shadow:var(--shadow);scroll-margin-top:12px;position:relative;overflow:hidden;
+  }
+  .result-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--c-nominal) 0 50%,var(--c-real) 50% 100%)}
+  @media (prefers-color-scheme: dark){.result-card{background:#20456b}}
+  .result-label{font-size:14px;font-weight:700;opacity:.95;margin:0;border-left:5px solid #e5bc63;padding-left:9px}
+  .headline{font-size:19px;font-weight:900;line-height:1.6;margin:10px 0 2px}
+  @media(min-width:520px){.headline{font-size:21px}}
+  .headline .hl-real{background:rgba(255,154,138,.35);padding:0 6px;border-radius:4px;white-space:nowrap}
+  .headline .hl-loss{background:rgba(255,154,138,.55);padding:0 6px;border-radius:4px;white-space:nowrap}
+  .res-row{border-top:1px solid rgba(255,255,255,.22);padding:10px 0 8px}
+  .res-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .res-chip{flex:none;font-size:13px;font-weight:900;color:#fff;border-radius:4px;padding:3px 12px;line-height:1.5}
+  .res-chip.nominal{background:var(--c-nominal)} .res-chip.real,.res-chip.loss{background:var(--c-real)}
+  @media (prefers-color-scheme: dark){.res-chip{color:#10181d}}
+  .res-desc{font-size:13px;opacity:.88;font-weight:700}
+  .res-amount{font-size:34px;font-weight:900;line-height:1.15;margin-top:4px;letter-spacing:.01em}
+  @media (max-width:420px){.res-amount{font-size:29px}}
+  .res-note{font-size:13.5px;font-weight:700;opacity:.92;margin-top:2px;line-height:1.6}
+  /* グラフ */
+  .chart-wrap{width:100%}
+  svg.chart{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px;font-size:13.5px;font-weight:700}
+  .legend i{display:inline-block;width:20px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .legend .l-nominal i{background:var(--c-nominal)} .legend .l-real i{background:var(--c-real)}
+  .milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  @media(max-width:520px){.milestones{grid-template-columns:1fr}}
+  .mile{background:var(--card2);border-radius:6px;padding:9px 11px}
+  .mile .my{font-size:13px;font-weight:700;color:var(--ink2)}
+  .mile .mv{font-size:17px;font-weight:900;line-height:1.45}
+  .mile .mg{font-size:13px;font-weight:700;line-height:1.6}
+  .pf-nominal{color:var(--c-nominal)} .pf-real{color:var(--c-real)}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;font-size:14.5px}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:460px}
+  th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--ink2);font-size:12px}
+  /* 締め */
+  .calm{
+    background:var(--accent-soft);border-radius:6px;padding:12px 14px;margin:0 0 10px;
+    font-size:15px;line-height:1.75;
+  }
+  .calm strong{font-weight:900}
+  .crosslinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .crosslinks a{
+    flex:1 1 200px;text-align:center;background:var(--card);border:2px solid var(--accent);color:var(--accent);
+    font-weight:900;font-size:15px;text-decoration:none;padding:11px 10px;border-radius:6px;
+  }
+  .notes{margin-top:14px;padding:0 4px}
+  .notes h2{font-size:14px;font-weight:700;border-left:4px solid var(--line);padding-left:8px;margin:0 0 6px;color:var(--ink2)}
+  .notes ul{margin:0;padding-left:20px}
+  .notes li{font-size:12.5px;line-height:1.7;color:var(--ink2);margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+  <a class="backlink" href="../">← トップページへ戻る</a>
+  <h1>現金の目減りシミュレーション</h1>
+  <p class="lead">現金（預金）のまま持っていると、物価が上がる分だけ<strong>買える力</strong>は目減りします。金額そのものと、今のお金の価値に直した<strong>実質の価値</strong>を比べてみてください。</p>
+
+  <!-- 入力 -->
+  <section class="card">
+    <h2>金額と条件を入れる</h2>
+    <p class="sec-note">入力は4つだけです。変えると自動で計算されます。</p>
+
+    <div class="field">
+      <label class="field" style="padding:0;border:none">
+        <span class="flabel">現金の金額</span>
+        <span class="fhelp">預金など、現金のまま持っている金額です（万円単位）</span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="cashInput" value="1,000" autocomplete="off" aria-label="現金の金額（万円）"><span class="unit">万円</span></span>
+      </label>
+      <div class="chips" id="cashChips">
+        <button type="button" class="chip" data-cash="300">300万円</button>
+        <button type="button" class="chip" data-cash="500">500万円</button>
+        <button type="button" class="chip active" data-cash="1000">1,000万円</button>
+        <button type="button" class="chip" data-cash="2000">2,000万円</button>
+        <button type="button" class="chip" data-cash="3000">3,000万円</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field" style="padding:0;border:none">
+        <span class="flabel">年数</span>
+        <span class="fhelp">何年後の話かです</span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="yearsInput" value="20" autocomplete="off" aria-label="年数"><span class="unit">年</span></span>
+      </label>
+      <input type="range" id="yearsRange" min="1" max="40" step="1" value="20" aria-label="年数をスライダーで変える">
+      <div class="range-labels"><span>1年</span><span>40年</span></div>
+      <div class="chips" id="yearsChips">
+        <button type="button" class="chip" data-years="10">10年</button>
+        <button type="button" class="chip" data-years="15">15年</button>
+        <button type="button" class="chip active" data-years="20">20年</button>
+        <button type="button" class="chip" data-years="30">30年</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="flabel" id="inflationLabel">物価上昇率（1年あたり）</span>
+      <span class="fhelp">物価が毎年どれくらい上がるかの仮の数字です</span>
+      <div class="rate-btns" role="group" aria-labelledby="inflationLabel" id="inflationBtns">
+        <button type="button" class="rate-btn" data-inflation="1">年 1%<small>物価の上がり方が小さい時</small></button>
+        <button type="button" class="rate-btn active" data-inflation="2">年 2%<small>真ん中の目安</small></button>
+        <button type="button" class="rate-btn" data-inflation="3">年 3%<small>物価の上がり方が大きい時</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field" style="padding:0;border:none">
+        <span class="flabel">預金金利（1年あたり）</span>
+        <span class="fhelp">預金につく利息です。金利の分だけ金額は少し増えます</span>
+        <span class="money-wrap"><input type="text" inputmode="decimal" id="depositInput" value="0.5" autocomplete="off" aria-label="預金金利（年・パーセント）"><span class="unit">%</span></span>
+      </label>
+      <div class="chips" id="depositChips">
+        <button type="button" class="chip" data-deposit="0.1">年 0.1%</button>
+        <button type="button" class="chip active" data-deposit="0.5">年 0.5%</button>
+        <button type="button" class="chip" data-deposit="1">年 1%</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 結果へ移動するボタン（計算は自動） -->
+  <button type="button" id="recalcBtn" class="recalc-btn">結果を見る<span>金額を変えると自動で計算されます。押すと結果の場所へ移動します</span></button>
+
+  <!-- 結果 -->
+  <div class="result-card" id="resultSection" aria-live="polite">
+    <p class="result-label">結果</p>
+    <p class="headline" id="headline"></p>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip nominal">現金のまま（名目）</span><span class="res-desc">金額そのもの</span></div>
+      <div class="res-amount" id="finalNominal">—</div>
+      <div class="res-note" id="noteNominal"></div>
+    </div>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip real">実質の価値</span><span class="res-desc">今のお金の価値に直した、買える力</span></div>
+      <div class="res-amount" id="finalReal">—</div>
+      <div class="res-note" id="noteReal"></div>
+    </div>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip loss">目減り</span><span class="res-desc">物価上昇で減る分</span></div>
+      <div class="res-amount" id="finalLoss">—</div>
+      <div class="res-note" id="noteLoss"></div>
+    </div>
+  </div>
+
+  <!-- グラフ -->
+  <section class="card" id="chartSection">
+    <h2>年ごとの移り変わり</h2>
+    <div class="legend">
+      <span class="l-nominal"><i></i>現金のまま（名目）</span>
+      <span class="l-real"><i></i>実質の価値</span>
+    </div>
+    <div class="chart-wrap" id="chartWrap"></div>
+    <div class="milestones" id="milestones"></div>
+    <details>
+      <summary>年ごとの金額を表で見る（万円）</summary>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>年数</th><th>現金のまま（名目）</th><th>実質の価値</th><th>目減り</th></tr></thead>
+        <tbody id="yearTableBody"></tbody>
+      </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 締め -->
+  <div class="calm">
+    <strong>目減りの大きさが分かれば、次の一歩を落ち着いて考えられます。</strong><br>
+    急な出費に備える現金（生活防衛資金）は、もちろん必要です。この計算は、その分を確保したうえで余っている現金の話です。結果は目安です。慌てて決めなくて大丈夫です。
+  </div>
+  <div class="crosslinks">
+    <a href="../torikuzushi/">取り崩しシミュレーション</a>
+    <a href="../nisa/">NISA積立シミュレーション</a>
+  </div>
+
+  <!-- 注釈 -->
+  <section class="notes" aria-label="注釈">
+    <h2>注釈</h2>
+    <ul>
+      <li>物価上昇率と預金金利は仮の数字をもとにした計算例で、将来の物価や金利を約束するものではありません。</li>
+      <li>急な出費に備える生活防衛資金（現金）は別枠で必要です。このツールは、生活防衛資金を確保したうえで「余っている現金」の話です。</li>
+      <li>このツールは、個人が作った無料の計算ツールです。投資のおすすめではありません。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var cashInput = document.getElementById('cashInput');
+  var yearsInput = document.getElementById('yearsInput');
+  var yearsRange = document.getElementById('yearsRange');
+  var depositInput = document.getElementById('depositInput');
+  var inflation = 2;
+
+  function el(id){ return document.getElementById(id); }
+  function parseNum(str){ if(str==null) return 0; var n=parseInt(String(str).replace(/[^0-9]/g,''),10); return isNaN(n)?0:n; }
+  function parseRate(str){ if(str==null) return 0; var n=parseFloat(String(str).replace(/[^0-9.]/g,'')); return isNaN(n)?0:n; }
+  function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtMan(yen){ return fmt(Math.round(yen/10000))+'万円'; }
+  function clamp(v,min,max){ return Math.min(max, Math.max(min,v)); }
+
+  function getState(){
+    return {
+      cashMan: clamp(parseNum(cashInput.value), 0, 100000),
+      years: clamp(parseNum(yearsInput.value)||1, 1, 50),
+      inflation: inflation,
+      deposit: clamp(parseRate(depositInput.value), 0, 20)
+    };
+  }
+  function valuesAt(cashYen, deposit, infl, year){
+    var nominal = cashYen * Math.pow(1 + deposit/100, year);
+    var real = nominal / Math.pow(1 + infl/100, year);
+    return { nominal: nominal, real: real, loss: nominal - real };
+  }
+  function calc(s){
+    var cashYen = s.cashMan * 10000;
+    var yearly = [];
+    for(var y=0; y<=s.years; y++){
+      var v = valuesAt(cashYen, s.deposit, s.inflation, y);
+      yearly.push({ year:y, nominal:v.nominal, real:v.real, loss:v.loss });
+    }
+    var fin = yearly[s.years];
+    return { yearly: yearly, finalNominal: fin.nominal, finalReal: fin.real, finalLoss: fin.loss, cashYen: cashYen };
+  }
+
+  function buildChart(res, s){
+    var W=640,H=300,padL=34,padR=40,padT=16,padB=32,iw=W-padL-padR,ih=H-padT-padB;
+    var maxVal=0, minVal=Infinity;
+    res.yearly.forEach(function(d){ maxVal=Math.max(maxVal, d.nominal); minVal=Math.min(minVal, d.real); });
+    if(maxVal<=0) maxVal=1;
+    var pow=Math.pow(10, Math.floor(Math.log10(maxVal))); maxVal=Math.ceil(maxVal/pow)*pow;
+    if(maxVal<res.finalNominal) maxVal=res.finalNominal*1.05;
+    var minY = Math.max(0, Math.floor(minVal/pow)*pow - pow);
+    if(minY >= maxVal) minY = 0;
+    function X(yr){ return padL + (s.years===0?0:(yr/s.years)*iw); }
+    function Y(v){ return padT+ih-((v-minY)/(maxVal-minY))*ih; }
+    var grid='',g,gv,gy;
+    for(g=0;g<=4;g++){ gv=minY+(maxVal-minY)*g/4; gy=Y(gv); grid+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--line)" stroke-width="1"/>'; if(g>0){ grid+='<text x="'+(W-padR)+'" y="'+(gy-6)+'" text-anchor="end" font-size="13" fill="var(--ink2)" font-weight="600">'+(gv>=10000?fmt(gv/10000)+'万円':fmt(gv)+'円')+'</text>'; } }
+    function line(key){ var p='M '+X(0)+' '+Y(res.yearly[0][key]); for(var i=1;i<res.yearly.length;i++){ p+=' L '+X(res.yearly[i].year)+' '+Y(res.yearly[i][key]); } return p; }
+    var area = line('nominal');
+    for(var i=res.yearly.length-1;i>=0;i--){ area += ' L '+X(res.yearly[i].year)+' '+Y(res.yearly[i].real); }
+    area += ' Z';
+    var xl='', steps=s.years<=10?1:(s.years<=20?5:10), yr;
+    for(yr=0;yr<=s.years;yr+=steps){ xl+='<text x="'+X(yr)+'" y="'+(H-8)+'" text-anchor="middle" font-size="13" fill="var(--ink2)" font-weight="700">'+yr+'年</text>'; }
+    if(s.years%steps!==0){ xl+='<text x="'+X(s.years)+'" y="'+(H-8)+'" text-anchor="middle" font-size="13" fill="var(--ink2)" font-weight="700">'+s.years+'年</text>'; }
+    var paths = '<path d="'+area+'" fill="rgba(192,57,43,.13)" stroke="none"/>'
+      + '<path d="'+line('nominal')+'" fill="none" stroke="var(--c-nominal)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<path d="'+line('real')+'" fill="none" stroke="var(--c-real)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<circle cx="'+X(s.years)+'" cy="'+Y(res.finalNominal)+'" r="5.5" fill="var(--c-nominal)" stroke="var(--card)" stroke-width="2.5"/>'
+      + '<circle cx="'+X(s.years)+'" cy="'+Y(res.finalReal)+'" r="5.5" fill="var(--c-real)" stroke="var(--card)" stroke-width="2.5"/>';
+    el('chartWrap').innerHTML = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="現金のまま（名目）と実質の価値のグラフ。'+s.years+'年後は、現金のまま（名目） '+fmtMan(res.finalNominal)+'、実質の価値 '+fmtMan(res.finalReal)+'、目減り '+fmtMan(res.finalLoss)+' になります">'+grid+paths+xl+'</svg>';
+  }
+
+  function render(){
+    var s = getState(), res = calc(s);
+    var lossPct = res.finalNominal > 0 ? (res.finalLoss / res.finalNominal * 100) : 0;
+
+    if(res.finalLoss > 0){
+      el('headline').innerHTML = s.years+'年後、現金'+fmtMan(res.cashYen)+'は、実質 <span class="hl-real">約'+fmtMan(res.finalReal)+'</span> の価値になります。目減りは <span class="hl-loss">約'+fmtMan(res.finalLoss)+'</span> です。';
+    } else {
+      el('headline').innerHTML = s.years+'年後、現金'+fmtMan(res.cashYen)+'は、実質 <span class="hl-real">約'+fmtMan(res.finalReal)+'</span> の価値になります。この条件では目減りはありません。';
+    }
+    el('finalNominal').textContent = fmtMan(res.finalNominal);
+    el('noteNominal').textContent = '預金金利 年'+s.deposit+'% で、金額は '+fmtMan(res.cashYen)+' から '+fmtMan(res.finalNominal)+' に増えます。';
+    el('finalReal').textContent = fmtMan(res.finalReal);
+    el('noteReal').textContent = '物価上昇率 年'+s.inflation+'% で割ると、今のお金の価値ではこの金額分の買い物しかできません。';
+    el('finalLoss').textContent = res.finalLoss > 0 ? '約'+fmtMan(res.finalLoss) : '0万円';
+    el('noteLoss').textContent = res.finalLoss > 0
+      ? '金額は増えていても、買える力は '+lossPct.toFixed(1)+'% 減ります。'
+      : '預金金利が物価上昇率以上なので、買える力は減りません。';
+
+    buildChart(res, s);
+
+    var picks = s.years>=3 ? [Math.round(s.years/3), Math.round(s.years*2/3), s.years].filter(function(v,i,a){return a.indexOf(v)===i && v>0;}) : [s.years];
+    el('milestones').innerHTML = picks.map(function(py){
+      var d = res.yearly[py];
+      return '<div class="mile"><div class="my">'+d.year+'年後</div><div class="mv"><span class="pf-nominal">名目</span> '+fmtMan(d.nominal)+'</div><div class="mg"><span class="pf-real">実質</span> '+fmtMan(d.real)+' ／ 目減り '+fmtMan(d.loss)+'</div></div>';
+    }).join('');
+
+    var rows='';
+    res.yearly.forEach(function(d){
+      if(d.year===0) return;
+      if(s.years>=5 && !(d.year%5===0 || d.year===s.years)) return;
+      rows += '<tr><td>'+d.year+'年</td><td>'+fmtMan(d.nominal)+'</td><td>'+fmtMan(d.real)+'</td><td>'+fmtMan(d.loss)+'</td></tr>';
+    });
+    el('yearTableBody').innerHTML = rows;
+
+    document.querySelectorAll('#cashChips .chip').forEach(function(c){ c.classList.toggle('active', parseInt(c.getAttribute('data-cash'),10)===s.cashMan); });
+    document.querySelectorAll('#yearsChips .chip').forEach(function(c){ c.classList.toggle('active', parseInt(c.getAttribute('data-years'),10)===s.years); });
+    document.querySelectorAll('#depositChips .chip').forEach(function(c){ c.classList.toggle('active', parseFloat(c.getAttribute('data-deposit'))===s.deposit); });
+    document.querySelectorAll('#inflationBtns .rate-btn').forEach(function(b){ b.classList.toggle('active', parseFloat(b.getAttribute('data-inflation'))===s.inflation); });
+  }
+
+  cashInput.addEventListener('input', render);
+  cashInput.addEventListener('blur', function(){ cashInput.value = fmt(clamp(parseNum(cashInput.value),0,100000)); render(); });
+  document.querySelectorAll('#cashChips .chip').forEach(function(c){ c.addEventListener('click', function(){ cashInput.value = fmt(parseInt(c.getAttribute('data-cash'),10)); render(); }); });
+
+  yearsInput.addEventListener('input', function(){ var v=clamp(parseNum(yearsInput.value)||1,1,50); yearsRange.value=clamp(v,1,40); render(); });
+  yearsInput.addEventListener('blur', function(){ var y=clamp(parseNum(yearsInput.value)||1,1,50); yearsInput.value=String(y); yearsRange.value=clamp(y,1,40); render(); });
+  yearsRange.addEventListener('input', function(){ yearsInput.value=yearsRange.value; render(); });
+  document.querySelectorAll('#yearsChips .chip').forEach(function(c){ c.addEventListener('click', function(){ yearsInput.value=c.getAttribute('data-years'); yearsRange.value=c.getAttribute('data-years'); render(); }); });
+
+  document.querySelectorAll('#inflationBtns .rate-btn').forEach(function(b){ b.addEventListener('click', function(){ inflation = parseFloat(b.getAttribute('data-inflation')); render(); }); });
+
+  depositInput.addEventListener('input', render);
+  depositInput.addEventListener('blur', function(){ depositInput.value = String(clamp(parseRate(depositInput.value),0,20)); render(); });
+  document.querySelectorAll('#depositChips .chip').forEach(function(c){ c.addEventListener('click', function(){ depositInput.value = c.getAttribute('data-deposit'); render(); }); });
+
+  el('recalcBtn').addEventListener('click', function(){
+    cashInput.value = fmt(clamp(parseNum(cashInput.value),0,100000));
+    render();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var target = el('resultSection');
+    if(target && target.scrollIntoView) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

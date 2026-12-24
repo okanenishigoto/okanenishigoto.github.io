@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>NISA積立シミュレーション｜お金に仕事をさせる人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f4;
+    --card:#ffffff;
+    --card2:#f4f7f8;
+    --ink:#16222b;
+    --ink2:#43545f;
+    --line:#d3dde1;
+    --accent:#0a5c46;
+    --accent-ink:#ffffff;
+    --accent-soft:#e0f0ea;
+    --navy:#173f63;
+    --warn:#a33b2e;
+    --gold:#8a6414;
+    --focus:#0a5c46;
+    --c-nikkei:#b45309;
+    --c-orukan:#0a7a68;
+    --c-sp500:#6d4fa1;
+    --c-dow:#1b6ca8;
+    --c-sox:#c2437e;
+    --line-good:#0a7d5c;
+    --line-mid:#2b6cb0;
+    --line-bad:#c0392b;
+    --line-none:#68777f;
+    --shadow:0 1px 3px rgba(16,34,43,.10),0 8px 24px rgba(16,34,43,.06);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1419;
+      --card:#18222b;
+      --card2:#1f2c37;
+      --ink:#eef4f6;
+      --ink2:#aebfc7;
+      --line:#33434e;
+      --accent:#2fbf9b;
+      --accent-ink:#06231b;
+      --accent-soft:#173c32;
+      --navy:#7db3e8;
+      --warn:#ff9a8a;
+      --gold:#e5bc63;
+      --focus:#2fbf9b;
+      --c-nikkei:#f0b35e;
+      --c-orukan:#2dd4a8;
+      --c-sp500:#b79ced;
+      --c-dow:#7ab3e6;
+      --c-sox:#f08bb8;
+      --line-good:#2fbf9b;
+      --line-mid:#7db3e8;
+      --line-bad:#ff9a8a;
+      --line-none:#9fb0ba;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+  body{overflow-x:hidden}
+  img,svg,input,select,textarea{max-width:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+    font-size:16px;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{width:100%;max-width:680px;margin:0 auto;padding:12px 12px 32px;box-sizing:border-box}
+  main>*,section.card,.result-card{min-width:0;max-width:100%}
+  .backlink{display:inline-block;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;margin:2px 0 8px}
+  h1{font-size:22px;line-height:1.3;font-weight:900;margin:4px 0 6px;letter-spacing:.01em}
+  h1::after{content:"";display:block;height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,var(--c-nikkei) 0 20%,var(--c-orukan) 20% 40%,var(--c-dow) 40% 60%,var(--c-sp500) 60% 80%,var(--c-sox) 80% 100%)}
+  .lead{color:var(--ink2);font-size:15px;margin:0 0 12px;line-height:1.65}
+  .lead strong{color:var(--ink)}
+  section.card{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    box-shadow:var(--shadow);padding:14px 14px;margin:0 0 10px;
+  }
+  h2{font-size:17px;font-weight:900;margin:0 0 3px;line-height:1.35;border-left:5px solid var(--accent);padding-left:9px}
+  .sec-note{color:var(--ink2);font-size:13px;margin:0 0 10px;line-height:1.6}
+  label.field{display:block;margin:0 0 10px;min-width:0;max-width:100%}
+  .flabel{display:block;font-weight:700;font-size:15px;margin-bottom:4px}
+  .fhelp{display:block;font-weight:400;color:var(--ink2);font-size:12.5px;margin-top:2px;line-height:1.55}
+  .money-wrap{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .money-wrap input{
+    flex:1 1 auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:18px;font-weight:700;
+    padding:7px 10px;min-height:42px;border:2px solid var(--line);border-radius:6px;
+    background:var(--card);color:var(--ink);text-align:right;
+  }
+  .money-wrap .unit{font-weight:700;font-size:14px;white-space:nowrap}
+  input[type="text"],input[type="number"],select{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;
+    font:inherit;color:var(--ink);background:var(--card);
+    border:2px solid var(--line);border-radius:6px;min-height:40px;padding:6px 8px;
+  }
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  input[type="range"]{width:100%;accent-color:var(--accent);height:36px;cursor:pointer}
+  .range-labels{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.row2{grid-template-columns:1fr}}
+  /* 指数ごとの入力行 */
+  .alloc-row{border-top:1px dashed var(--line);padding:12px 0 4px}
+  .alloc-row:first-of-type{border-top:none;padding-top:2px}
+  .alloc-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .alloc-dot{flex:none;width:12px;height:26px;border-radius:3px;margin-top:2px}
+  .alloc-name{font-weight:900;font-size:16px;line-height:1.35}
+  .alloc-desc{font-weight:400;color:var(--ink2);font-size:12.5px;line-height:1.5}
+  .alloc-rate{margin-left:auto;flex:none;text-align:right;font-size:13px;color:var(--ink2);line-height:1.5}
+  .alloc-rate b{display:block;font-size:15px;color:var(--ink)}
+  .mini-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .mini-chip{
+    font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;min-height:38px;
+    border:2px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);padding:6px 12px;
+  }
+  .mini-chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:40px;
+    border:2px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);padding:7px 14px;
+  }
+  .chip.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+  .preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .preset-btn{
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:42px;text-align:left;
+    border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:8px 12px;line-height:1.4;
+  }
+  .preset-btn:active{transform:scale(.98)}
+  .total-bar{
+    background:var(--accent-soft);border-radius:6px;padding:12px 14px;margin-top:10px;font-size:15px;
+  }
+  .total-bar .t-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .total-bar .t-label{font-weight:700}
+  .total-bar .t-value{font-size:26px;font-weight:900}
+  .total-bar .t-value small{font-size:16px;font-weight:700}
+  .total-bar .t-note{font-size:13px;color:var(--ink2);margin-top:6px;line-height:1.6}
+  /* 結果へ移動するボタン */
+  .recalc-btn{
+    display:block;width:100%;min-height:52px;margin:0 0 10px;padding:10px 14px;
+    font:inherit;font-size:18px;font-weight:900;line-height:1.3;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:6px;
+    box-shadow:var(--shadow);
+  }
+  .recalc-btn span{display:block;font-size:12px;font-weight:400;opacity:.88;margin-top:2px}
+  .recalc-btn:active{transform:scale(.99)}
+  /* 結果 */
+  .result-card{
+    background:#173f63;color:#fff;border-radius:6px;padding:16px 14px;margin:0 0 10px;
+    box-shadow:var(--shadow);scroll-margin-top:12px;position:relative;overflow:hidden;
+  }
+  .result-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--line-good) 0 33%,var(--line-mid) 33% 66%,var(--line-bad) 66% 100%)}
+  @media (prefers-color-scheme: dark){.result-card{background:#20456b}}
+  .result-label{font-size:14px;font-weight:700;opacity:.95;margin:0 0 4px;border-left:5px solid #e5bc63;padding-left:9px}
+  .res-row{border-top:1px solid rgba(255,255,255,.22);padding:10px 0 8px}
+  .res-row:first-of-type{border-top:none}
+  .res-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .res-chip{flex:none;font-size:13px;font-weight:900;color:#fff;border-radius:4px;padding:3px 12px;line-height:1.5}
+  .res-chip.good{background:var(--line-good)} .res-chip.mid{background:var(--line-mid)} .res-chip.bad{background:var(--line-bad)} .res-chip.principal{background:#68777f}
+  @media (prefers-color-scheme: dark){.res-chip{color:#10181d}.res-chip.principal{color:#fff}}
+  .res-desc{font-size:13px;opacity:.88;font-weight:700}
+  .res-amount{font-size:34px;font-weight:900;line-height:1.15;margin-top:4px;letter-spacing:.01em}
+  @media (max-width:420px){.res-amount{font-size:29px}}
+  .res-gain{font-size:14px;font-weight:700;opacity:.92;margin-top:2px}
+  .result-sentence{font-size:14.5px;line-height:1.7;margin:10px 0 0}
+  .result-sentence strong{background:rgba(255,255,255,.16);padding:0 5px;border-radius:4px}
+  /* グラフ */
+  .chart-wrap{width:100%}
+  svg.chart{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 8px;font-size:13.5px;font-weight:700}
+  .legend i{display:inline-block;width:20px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+  .legend .l-good i{background:var(--line-good)} .legend .l-mid i{background:var(--line-mid)} .legend .l-bad i{background:var(--line-bad)} .legend .l-principal i{background:var(--line-none);height:3px}
+  .milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  @media(max-width:520px){.milestones{grid-template-columns:1fr}}
+  .mile{background:var(--card2);border-radius:6px;padding:9px 11px}
+  .mile .my{font-size:13px;font-weight:700;color:var(--ink2)}
+  .mile .mv{font-size:18px;font-weight:900;line-height:1.4}
+  .mile .mg{font-size:13px;font-weight:700;line-height:1.6}
+  .pf-good{color:var(--line-good)} .pf-mid{color:var(--line-mid)} .pf-bad{color:var(--line-bad)}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;font-size:14.5px}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:460px}
+  th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--ink2);font-size:12px}
+  /* 指数ごとの内訳 */
+  .per-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  @media(max-width:560px){.per-grid{grid-template-columns:1fr}}
+  .per-item{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:6px;padding:10px 12px}
+  .per-item.zero{opacity:.55}
+  .per-item .p-name{font-size:15px;font-weight:900}
+  .per-item .p-rate{font-size:12px;font-weight:700;color:var(--ink2);margin-top:1px}
+  .per-item .p-detail{font-size:13.5px;line-height:1.65;color:var(--ink2);margin-top:5px}
+  .per-item .p-detail b{color:var(--ink)}
+  .per-item .p-final{font-size:14px;font-weight:700;line-height:1.7;margin-top:6px}
+  .per-item .p-final b{font-size:17px;font-weight:900}
+  /* 合計の内訳 */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  @media (max-width:520px){.stat-grid{grid-template-columns:1fr}}
+  .stat{background:var(--card2);border-radius:6px;padding:10px 12px}
+  .stat.wide{grid-column:1 / -1;background:var(--accent-soft)}
+  .stat .k{font-size:13px;color:var(--ink2);font-weight:700}
+  .stat .v{font-size:22px;font-weight:900;margin-top:2px}
+  .stat .v small{font-size:15px;font-weight:700}
+  .stat .note{font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.6}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px}
+  .bar-row .bl{width:86px;flex-shrink:0;font-weight:700;color:var(--ink2)}
+  .bar-track{flex:1;height:15px;background:var(--card);border-radius:4px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width .35s ease}
+  .bar-fill.invest{background:var(--line-good)} .bar-fill.save{background:var(--line-none)}
+  .bar-row .bv{font-weight:800;white-space:nowrap;font-size:13.5px}
+  /* 締め */
+  .calm{
+    background:var(--accent-soft);border-radius:6px;padding:12px 14px;margin:0 0 10px;
+    font-size:15px;line-height:1.75;
+  }
+  .calm strong{font-weight:900}
+  .crosslinks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .crosslinks a{
+    flex:1 1 200px;text-align:center;background:var(--card);border:2px solid var(--accent);color:var(--accent);
+    font-weight:900;font-size:15px;text-decoration:none;padding:11px 10px;border-radius:6px;
+  }
+  .notes{margin-top:14px;padding:0 4px}
+  .notes h2{font-size:14px;font-weight:700;border-left:4px solid var(--line);padding-left:8px;margin:0 0 6px;color:var(--ink2)}
+  .notes ul{margin:0;padding-left:20px}
+  .notes li{font-size:12.5px;line-height:1.7;color:var(--ink2);margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+  <a class="backlink" href="../">← トップページへ戻る</a>
+  <h1>NISA積立シミュレーション</h1>
+  <p class="lead">毎月いくら・何年積み立てるとどうなるか。指数（市場の値動きを示す数字）ごとに金額を分けて入れられます。結果は<strong>「上昇が続いた時・中央値・低迷が続いた時」の3パターン同時</strong>に出ます。</p>
+
+  <!-- 指数ごとの金額 -->
+  <section class="card">
+    <h2>指数ごとの金額</h2>
+    <p class="sec-note">使わない指数は 0円 で大丈夫です。年率は、過去20年の実績をもとにモンテカルロ法で試算した目安です。</p>
+    <div id="allocList"></div>
+
+    <div class="total-bar" aria-live="polite">
+      <div class="t-row"><span class="t-label">毎月の積立額（合計）</span><span class="t-value" id="totalMonthly">—</span></div>
+      <div class="t-row" style="margin-top:4px"><span class="t-label">元金（最初に入れる金額・合計）</span><span class="t-value" id="totalInitial" style="font-size:21px">—</span></div>
+      <div class="t-note" id="totalNote"></div>
+    </div>
+
+    <div class="preset-row" aria-label="入力の例">
+      <button type="button" class="preset-btn" data-preset="example">入力例（月4万5,000円）</button>
+      <button type="button" class="preset-btn" data-preset="equal">月3万円を均等に</button>
+      <button type="button" class="preset-btn" data-preset="zero">全部 0円</button>
+    </div>
+  </section>
+
+  <!-- 年数 -->
+  <section class="card">
+    <h2>続ける年数</h2>
+    <label class="field">
+      <span class="flabel">続ける年数</span>
+      <span class="money-wrap"><input type="text" inputmode="numeric" id="yearsInput" value="20" autocomplete="off" aria-label="続ける年数"><span class="unit">年</span></span>
+    </label>
+    <input type="range" id="yearsRange" min="1" max="40" step="1" value="20" aria-label="続ける年数をスライダーで変える">
+    <div class="range-labels"><span>1年</span><span>40年</span></div>
+    <div class="chips" id="yearsChips">
+      <button type="button" class="chip" data-years="10">10年</button>
+      <button type="button" class="chip" data-years="15">15年</button>
+      <button type="button" class="chip active" data-years="20">20年</button>
+      <button type="button" class="chip" data-years="30">30年</button>
+    </div>
+  </section>
+
+  <!-- 結果へ移動するボタン（計算は自動） -->
+  <button type="button" id="recalcBtn" class="recalc-btn">結果を見る<span>金額を変えると自動で計算されます。押すと結果の場所へ移動します</span></button>
+
+  <!-- 結果 -->
+  <div class="result-card" id="resultSection" aria-live="polite">
+    <p class="result-label">最後の金額（3パターンと元金）</p>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip good">上昇</span><span class="res-desc">上昇が続いた時</span></div>
+      <div class="res-amount" id="finalGood">—</div>
+      <div class="res-gain" id="gainGood"></div>
+    </div>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip mid">中央値</span><span class="res-desc">中央値（試算の真ん中の値）</span></div>
+      <div class="res-amount" id="finalMiddle">—</div>
+      <div class="res-gain" id="gainMiddle"></div>
+    </div>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip bad">低迷</span><span class="res-desc">低迷が続いた時</span></div>
+      <div class="res-amount" id="finalBad">—</div>
+      <div class="res-gain" id="gainBad"></div>
+    </div>
+    <div class="res-row">
+      <div class="res-head"><span class="res-chip principal">元金</span><span class="res-desc">入れたお金そのまま</span></div>
+      <div class="res-amount" id="finalPrincipal">—</div>
+    </div>
+    <p class="result-sentence" id="resultSentence"></p>
+  </div>
+
+  <!-- グラフ -->
+  <section class="card" id="chartSection">
+    <h2>年ごとの伸び方</h2>
+    <div class="legend">
+      <span class="l-good"><i></i>上昇が続いた時</span>
+      <span class="l-mid"><i></i>中央値</span>
+      <span class="l-bad"><i></i>低迷が続いた時</span>
+      <span class="l-principal"><i></i>元金</span>
+    </div>
+    <div class="chart-wrap" id="chartWrap"></div>
+    <div class="milestones" id="milestones"></div>
+    <details>
+      <summary>年ごとの金額を表で見る（万円）</summary>
+      <div class="table-scroll">
+      <table>
+        <thead><tr><th>年数</th><th>上昇</th><th>中央値</th><th>低迷</th><th>元金</th></tr></thead>
+        <tbody id="yearTableBody"></tbody>
+      </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 指数ごとの内訳 -->
+  <section class="card">
+    <h2>指数ごとの内訳</h2>
+    <details>
+      <summary>くわしく見る</summary>
+      <div class="per-grid" id="perGrid"></div>
+    </details>
+  </section>
+
+  <!-- 合計の内訳 -->
+  <section class="card">
+    <h2>合計の内訳</h2>
+    <details>
+      <summary>くわしく見る</summary>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="k">積み立てた元本（合計）</div>
+          <div class="v" id="principalValue">—</div>
+          <div class="note" id="principalNote"></div>
+        </div>
+        <div class="stat">
+          <div class="k">増えた分（上昇が続いた時）</div>
+          <div class="v" id="gainValue">—</div>
+          <div class="note" id="gainNote"></div>
+        </div>
+        <div class="stat wide">
+          <div class="k">元金との差（上昇が続いた時）</div>
+          <div class="v" id="diffValue">—</div>
+          <div class="note" id="diffNote"></div>
+          <div class="bar-row"><span class="bl">積立（上昇）</span><span class="bar-track"><span class="bar-fill invest" id="barInvest" style="width:100%"></span></span><span class="bv" id="barInvestVal"></span></div>
+          <div class="bar-row"><span class="bl">元金</span><span class="bar-track"><span class="bar-fill save" id="barSave" style="width:50%"></span></span><span class="bv" id="barSaveVal"></span></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 締め -->
+  <div class="calm">
+    <strong>計算できれば、次の一歩が見えます。</strong><br>
+    上昇と低迷の幅も含めて見ておくと、途中で値動きがあっても慌てずに続けられます。結果は目安です。慌てて決めなくて大丈夫です。
+  </div>
+  <div class="crosslinks">
+    <a href="../torikuzushi/">取り崩しシミュレーション</a>
+    <a href="../genkin/">現金の目減りシミュレーション</a>
+  </div>
+
+  <!-- 注釈 -->
+  <section class="notes" aria-label="注釈">
+    <h2>注釈</h2>
+    <ul>
+      <li>『上昇が続いた時』と『低迷が続いた時』の幅と、真ん中の『中央値』は、過去20年（2006〜2025年）の年ごとの成績をもとに、モンテカルロ法で1万回試して決めています。真ん中は平均値ではなく中央値（試した結果のちょうど真ん中の値）を使っています。</li>
+      <li>この計算は過去の実績をもとにした計算例で、将来の成果を約束するものではありません。</li>
+      <li>NISAの前提で計算しているため、税金は入れていません。</li>
+      <li>ダウ・S&amp;P500・オルカンは中身が大きく重なります。名前が違っても、分散にならないことがあります。</li>
+      <li>このツールは、個人が作った無料の計算ツールです。投資のおすすめではありません。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var INDICES = [
+    { key:'nikkei', name:'日経（日経平均）', short:'日経', color:'var(--c-nikkei)', rateLow:4.3, rate:8.2, rateUp:11.8, desc:'日本の大きな会社 225社の指数です', defMonthly:6000 },
+    { key:'orukan', name:'オルカン（全世界株式）', short:'オルカン', color:'var(--c-orukan)', rateLow:6.0, rate:10.8, rateUp:15.4, desc:'世界中の会社にまとめて投資する指数です', defMonthly:6000 },
+    { key:'dow', name:'ダウ', short:'ダウ', color:'var(--c-dow)', rateLow:8.2, rate:12.4, rateUp:16.0, desc:'アメリカを代表する 30社の指数です', defMonthly:6000 },
+    { key:'sp500', name:'S&P500', short:'S&P500', color:'var(--c-sp500)', rateLow:8.3, rate:13.1, rateUp:17.5, desc:'アメリカの大きな会社 500社の指数です', defMonthly:6000 },
+    { key:'sox', name:'SOX（半導体）', short:'SOX', color:'var(--c-sox)', rateLow:9.2, rate:16.4, rateUp:23.5, desc:'半導体メーカーの指数です。上がり下がりが大きいのが特徴です', defMonthly:6000 }
+  ];
+  var yearsInput = document.getElementById('yearsInput');
+  var yearsRange = document.getElementById('yearsRange');
+  function parseNum(str){ if(str==null) return 0; var n=parseInt(String(str).replace(/[^0-9]/g,''),10); return isNaN(n)?0:n; }
+  function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function fmtYen(n){ return fmt(n)+'円'; }
+  function fmtMan(n){ return fmt(Math.round(n/10000))+'万円'; }
+  function clamp(v,min,max){ return Math.min(max, Math.max(min,v)); }
+  function el(id){ return document.getElementById(id); }
+  function gainText(g){ return g>=0 ? '増えた分 +'+fmtMan(g) : '元本より −'+fmtMan(Math.abs(g)); }
+
+  var allocHtml = '';
+  INDICES.forEach(function(idx){
+    allocHtml += '<div class="alloc-row">'
+      + '<div class="alloc-head"><span class="alloc-dot" style="background:'+idx.color+'"></span>'
+      + '<div><div class="alloc-name">'+idx.name+'</div><div class="alloc-desc">'+idx.desc+'</div></div>'
+      + '<div class="alloc-rate"><b>中央値 年 '+idx.rate.toFixed(1)+'%</b>上昇 '+idx.rateUp.toFixed(1)+'% ／ 低迷 '+idx.rateLow.toFixed(1)+'%</div></div>'
+      + '<div class="row2">'
+      + '<div><label class="field" style="margin-bottom:0"><span class="flabel">毎月の金額</span>'
+      + '<span class="money-wrap"><input type="text" inputmode="numeric" id="monthly-'+idx.key+'" value="'+fmt(idx.defMonthly)+'" autocomplete="off" aria-label="'+idx.name+' の毎月の金額（円）"><span class="unit">円</span></span></label>'
+      + '<div class="mini-chips" data-chips-for="monthly-'+idx.key+'"><button type="button" class="mini-chip" data-val="0">0円</button><button type="button" class="mini-chip" data-val="5000">5,000円</button><button type="button" class="mini-chip" data-val="10000">1万円</button><button type="button" class="mini-chip" data-val="25000">2万5,000円</button></div></div>'
+      + '<div><label class="field" style="margin-bottom:0"><span class="flabel">元金（最初に入れる金額）</span>'
+      + '<span class="money-wrap"><input type="text" inputmode="numeric" id="initial-'+idx.key+'" value="0" autocomplete="off" aria-label="'+idx.name+' の元金（円）"><span class="unit">円</span></span></label>'
+      + '<div class="mini-chips" data-chips-for="initial-'+idx.key+'"><button type="button" class="mini-chip" data-val="0">0円</button><button type="button" class="mini-chip" data-val="100000">10万円</button><button type="button" class="mini-chip" data-val="500000">50万円</button><button type="button" class="mini-chip" data-val="1000000">100万円</button></div></div>'
+      + '</div></div>';
+  });
+  el('allocList').innerHTML = allocHtml;
+
+  function fv(monthly, initial, annualRate, years){
+    var r = annualRate/12, n = years*12;
+    if(r===0) return initial + monthly*n;
+    var f = Math.pow(1+r, n);
+    return initial*f + monthly*((f-1)/r);
+  }
+  function getState(){
+    var years = clamp(parseNum(yearsInput.value)||1, 1, 50);
+    var items = INDICES.map(function(idx){
+      return { idx: idx, monthly: clamp(parseNum(el('monthly-'+idx.key).value),0,1000000), initial: clamp(parseNum(el('initial-'+idx.key).value),0,100000000) };
+    });
+    return { years: years, items: items,
+      totalMonthly: items.reduce(function(a,b){return a+b.monthly;},0),
+      totalInitial: items.reduce(function(a,b){return a+b.initial;},0) };
+  }
+  function calc(s){
+    var per = s.items.map(function(it){
+      var principal = it.initial + it.monthly*s.years*12;
+      var good = fv(it.monthly, it.initial, it.idx.rateUp/100, s.years);
+      var middle = fv(it.monthly, it.initial, it.idx.rate/100, s.years);
+      var bad = fv(it.monthly, it.initial, it.idx.rateLow/100, s.years);
+      return { idx: it.idx, monthly: it.monthly, initial: it.initial, principal: principal, good: good, middle: middle, bad: bad };
+    });
+    function sum(k){ return per.reduce(function(a,b){return a+b[k];},0); }
+    var yearly = [];
+    for(var y=0; y<=s.years; y++){
+      var g=0, m=0, b=0;
+      s.items.forEach(function(it){
+        g += fv(it.monthly, it.initial, it.idx.rateUp/100, y);
+        m += fv(it.monthly, it.initial, it.idx.rate/100, y);
+        b += fv(it.monthly, it.initial, it.idx.rateLow/100, y);
+      });
+      var prin = s.totalInitial + s.totalMonthly*y*12;
+      yearly.push({ year:y, good:g, middle:m, bad:b, principal:prin });
+    }
+    return { per: per, principal: sum('principal'), finalGood: sum('good'), finalMiddle: sum('middle'), finalBad: sum('bad'), yearly: yearly };
+  }
+
+  function buildChart(res, s){
+    var W=640,H=300,padL=34,padR=40,padT=16,padB=32,iw=W-padL-padR,ih=H-padT-padB;
+    var maxVal=0;
+    res.yearly.forEach(function(d){ maxVal=Math.max(maxVal, d.good, d.middle, d.principal); });
+    if(maxVal<=0) maxVal=1;
+    var pow=Math.pow(10, Math.floor(Math.log10(maxVal))); maxVal=Math.ceil(maxVal/pow)*pow;
+    if(maxVal<res.finalGood) maxVal=res.finalGood*1.05;
+    function X(yr){ return padL + (s.years===0?0:(yr/s.years)*iw); }
+    function Y(v){ return padT+ih-(v/maxVal)*ih; }
+    var grid='',g,gv,gy;
+    for(g=0;g<=4;g++){ gv=maxVal*g/4; gy=Y(gv); grid+='<line x1="'+padL+'" y1="'+gy+'" x2="'+(W-padR)+'" y2="'+gy+'" stroke="var(--line)" stroke-width="1"/>'; if(g>0){ grid+='<text x="'+(W-padR)+'" y="'+(gy-6)+'" text-anchor="end" font-size="13" fill="var(--ink2)" font-weight="600">'+(gv>=10000?fmt(gv/10000)+'万円':fmt(gv)+'円')+'</text>'; } }
+    function line(key){ var p='M '+X(0)+' '+Y(res.yearly[0][key]); for(var i=1;i<res.yearly.length;i++){ p+=' L '+X(res.yearly[i].year)+' '+Y(res.yearly[i][key]); } return p; }
+    var xl='', steps=s.years<=10?1:(s.years<=20?5:10), yr;
+    for(yr=0;yr<=s.years;yr+=steps){ xl+='<text x="'+X(yr)+'" y="'+(H-8)+'" text-anchor="middle" font-size="13" fill="var(--ink2)" font-weight="700">'+yr+'年</text>'; }
+    if(s.years%steps!==0){ xl+='<text x="'+X(s.years)+'" y="'+(H-8)+'" text-anchor="middle" font-size="13" fill="var(--ink2)" font-weight="700">'+s.years+'年</text>'; }
+    var paths = '<path d="'+line('principal')+'" fill="none" stroke="var(--line-none)" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="'+line('bad')+'" fill="none" stroke="var(--line-bad)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<path d="'+line('middle')+'" fill="none" stroke="var(--line-mid)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<path d="'+line('good')+'" fill="none" stroke="var(--line-good)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>'
+      + '<circle cx="'+X(s.years)+'" cy="'+Y(res.finalGood)+'" r="5.5" fill="var(--line-good)" stroke="var(--card)" stroke-width="2.5"/>'
+      + '<circle cx="'+X(s.years)+'" cy="'+Y(res.finalMiddle)+'" r="5.5" fill="var(--line-mid)" stroke="var(--card)" stroke-width="2.5"/>'
+      + '<circle cx="'+X(s.years)+'" cy="'+Y(res.finalBad)+'" r="5.5" fill="var(--line-bad)" stroke="var(--card)" stroke-width="2.5"/>';
+    el('chartWrap').innerHTML = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="3パターンと元金のグラフ。'+s.years+'年後は、上昇が続いた時 '+fmtMan(res.finalGood)+'、中央値 '+fmtMan(res.finalMiddle)+'、低迷が続いた時 '+fmtMan(res.finalBad)+'、元金 '+fmtMan(res.principal)+' になります">'+grid+paths+xl+'</svg>';
+  }
+
+  function render(){
+    var s = getState(), res = calc(s);
+    el('totalMonthly').innerHTML = fmt(s.totalMonthly)+'<small> 円</small>';
+    el('totalInitial').innerHTML = fmt(s.totalInitial)+'<small> 円</small>';
+    el('totalNote').textContent = '毎月の内訳：' + s.items.map(function(it){return it.idx.short+' '+fmt(it.monthly)+'円';}).join(' ／ ');
+    document.querySelectorAll('.mini-chips').forEach(function(group){
+      var target = el(group.getAttribute('data-chips-for'));
+      var cur = target ? parseNum(target.value) : -1;
+      group.querySelectorAll('.mini-chip').forEach(function(c){ c.classList.toggle('active', parseInt(c.getAttribute('data-val'),10)===cur); });
+    });
+
+    el('finalGood').textContent = fmtMan(res.finalGood);
+    el('finalMiddle').textContent = fmtMan(res.finalMiddle);
+    el('finalBad').textContent = fmtMan(res.finalBad);
+    el('gainGood').textContent = gainText(res.finalGood-res.principal);
+    el('gainMiddle').textContent = gainText(res.finalMiddle-res.principal);
+    el('gainBad').textContent = gainText(res.finalBad-res.principal);
+    el('finalPrincipal').textContent = fmtMan(res.principal);
+    el('resultSentence').innerHTML = '入れたお金（元金）は <strong>'+fmtMan(res.principal)+'</strong>。上昇と低迷の差は <strong>'+fmtMan(res.finalGood-res.finalBad)+'</strong> です。';
+
+    el('perGrid').innerHTML = res.per.map(function(p){
+      return '<div class="per-item'+((p.monthly===0&&p.initial===0)?' zero':'')+'" style="border-left-color:'+p.idx.color+'"><div class="p-name">'+p.idx.name+'</div><div class="p-rate">中央値 年'+p.idx.rate.toFixed(1)+'% ／ 上昇 年'+p.idx.rateUp.toFixed(1)+'% ／ 低迷 年'+p.idx.rateLow.toFixed(1)+'%</div>'
+        +'<div class="p-detail">毎月 <b>'+fmtYen(p.monthly)+'</b> ／ 元金 <b>'+fmtYen(p.initial)+'</b><br>入れた合計 <b>'+fmtMan(p.principal)+'</b></div>'
+        + '<div class="p-final"><span class="pf-good">上昇</span> <b>'+fmtMan(p.good)+'</b><br><span class="pf-mid">中央値</span> <b>'+fmtMan(p.middle)+'</b><br><span class="pf-bad">低迷</span> <b>'+fmtMan(p.bad)+'</b></div>'
+        +'</div>';
+    }).join('');
+
+    el('principalValue').textContent = fmtMan(res.principal);
+    el('principalNote').textContent = '元金合計 '+fmt(s.totalInitial)+'円 ＋ 毎月合計 '+fmt(s.totalMonthly)+'円 × '+(s.years*12)+'回';
+    var goodGain = res.finalGood-res.principal;
+    el('gainValue').textContent = (goodGain>=0 ? '+'+fmtMan(goodGain) : '−'+fmtMan(Math.abs(goodGain)));
+    el('gainNote').textContent = '中央値 '+gainText(res.finalMiddle-res.principal)+' ／ 低迷 '+gainText(res.finalBad-res.principal);
+    el('diffValue').textContent = goodGain>=0 ? '+'+fmtMan(goodGain)+'多い' : '−'+fmtMan(Math.abs(goodGain));
+    el('diffNote').textContent = '運用しなければ '+fmtMan(res.principal)+' のままです。';
+    var maxBar = Math.max(res.finalGood, res.principal, 1);
+    el('barInvest').style.width = (res.finalGood/maxBar*100)+'%';
+    el('barSave').style.width = (res.principal/maxBar*100)+'%';
+    el('barInvestVal').textContent = fmtMan(res.finalGood);
+    el('barSaveVal').textContent = fmtMan(res.principal);
+
+    buildChart(res, s);
+
+    var picks = s.years>=3 ? [Math.round(s.years/3), Math.round(s.years*2/3), s.years].filter(function(v,i,a){return a.indexOf(v)===i;}) : [s.years];
+    el('milestones').innerHTML = picks.map(function(py){
+      var d = res.yearly[py];
+      return '<div class="mile"><div class="my">'+d.year+'年後</div><div class="mv"><span class="pf-good">上昇</span> '+fmtMan(d.good)+'</div><div class="mg"><span class="pf-mid">中央値</span> '+fmtMan(d.middle)+' ／ <span class="pf-bad">低迷</span> '+fmtMan(d.bad)+'<br>元金 '+fmtMan(d.principal)+'</div></div>';
+    }).join('');
+
+    var rows='';
+    res.yearly.forEach(function(d){
+      if(d.year===0) return;
+      if(s.years>=5 && !(d.year%5===0 || d.year===s.years)) return;
+      rows += '<tr><td>'+d.year+'年</td><td>'+fmtMan(d.good)+'</td><td>'+fmtMan(d.middle)+'</td><td>'+fmtMan(d.bad)+'</td><td>'+fmtMan(d.principal)+'</td></tr>';
+    });
+    el('yearTableBody').innerHTML = rows;
+    document.querySelectorAll('#yearsChips .chip').forEach(function(c){ c.classList.toggle('active', parseInt(c.getAttribute('data-years'),10)===s.years); });
+  }
+
+  function formatAllInputs(){
+    INDICES.forEach(function(idx){
+      ['monthly-','initial-'].forEach(function(prefix){
+        var input = el(prefix+idx.key);
+        input.value = fmt(clamp(parseNum(input.value),0, prefix==='monthly-'?1000000:100000000));
+      });
+    });
+    var y = clamp(parseNum(yearsInput.value)||1,1,50);
+    yearsInput.value = String(y); yearsRange.value = clamp(y,1,40);
+  }
+
+  INDICES.forEach(function(idx){
+    ['monthly-','initial-'].forEach(function(prefix){
+      var input = el(prefix+idx.key);
+      input.addEventListener('input', render);
+      input.addEventListener('blur', function(){ input.value = fmt(parseNum(input.value)); render(); });
+    });
+  });
+  document.querySelectorAll('.mini-chips').forEach(function(group){
+    var targetId = group.getAttribute('data-chips-for');
+    group.querySelectorAll('.mini-chip').forEach(function(c){
+      c.addEventListener('click', function(){ el(targetId).value = fmt(parseInt(c.getAttribute('data-val'),10)); render(); });
+    });
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var kind = btn.getAttribute('data-preset');
+      var vals = { nikkei:6000, orukan:6000, dow:6000, sp500:6000, sox:6000 };
+      if(kind==='example') vals = { nikkei:0, orukan:5000, sp500:10000, dow:10000, sox:20000 };
+      if(kind==='zero') vals = { nikkei:0, orukan:0, sp500:0, dow:0, sox:0 };
+      INDICES.forEach(function(idx){ el('monthly-'+idx.key).value = fmt(vals[idx.key]); });
+      render();
+    });
+  });
+  yearsInput.addEventListener('input', function(){ var v=clamp(parseNum(yearsInput.value)||1,1,50); yearsRange.value=clamp(v,1,40); render(); });
+  yearsInput.addEventListener('blur', function(){ formatAllInputs(); render(); });
+  yearsRange.addEventListener('input', function(){ yearsInput.value=yearsRange.value; render(); });
+  document.querySelectorAll('#yearsChips .chip').forEach(function(c){ c.addEventListener('click', function(){ yearsInput.value=c.getAttribute('data-years'); yearsRange.value=c.getAttribute('data-years'); render(); }); });
+  el('recalcBtn').addEventListener('click', function(){
+    formatAllInputs();
+    render();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var target = el('resultSection');
+    if(target && target.scrollIntoView) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
