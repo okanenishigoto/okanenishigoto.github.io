@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>NISA取り崩しシミュレーション</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef2f4;
+    --card:#ffffff;
+    --card2:#f4f7f8;
+    --ink:#16222b;
+    --ink2:#43545f;
+    --line:#d3dde1;
+    --accent:#0a5c46;
+    --accent-ink:#ffffff;
+    --accent-soft:#e0f0ea;
+    --navy:#173f63;
+    --warn:#a33b2e;
+    --warn-soft:#fbeae7;
+    --gold:#8a6414;
+    --focus:#0a5c46;
+    --c-nikkei:#b45309;
+    --c-orukan:#0a7a68;
+    --c-sp500:#6d4fa1;
+    --c-dow:#1b6ca8;
+    --c-sox:#c2437e;
+    --line-good:#0a7d5c;
+    --line-mid:#2b6cb0;
+    --line-bad:#c0392b;
+    --line-none:#68777f;
+    --shadow:0 1px 3px rgba(16,34,43,.10),0 8px 24px rgba(16,34,43,.06);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1419;
+      --card:#18222b;
+      --card2:#1f2c37;
+      --ink:#eef4f6;
+      --ink2:#aebfc7;
+      --line:#33434e;
+      --accent:#2fbf9b;
+      --accent-ink:#06231b;
+      --accent-soft:#173c32;
+      --navy:#7db3e8;
+      --warn:#ff9a8a;
+      --warn-soft:#452420;
+      --gold:#e5bc63;
+      --focus:#2fbf9b;
+      --c-nikkei:#f0b35e;
+      --c-orukan:#2dd4a8;
+      --c-sp500:#b79ced;
+      --c-dow:#7ab3e6;
+      --c-sox:#f08bb8;
+      --line-good:#2fbf9b;
+      --line-mid:#7db3e8;
+      --line-bad:#ff9a8a;
+      --line-none:#9fb0ba;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+  body{overflow-x:hidden}
+  img,svg,input,select,textarea{max-width:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;
+    font-size:15px;line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{width:100%;max-width:680px;margin:0 auto;padding:12px 12px 32px;box-sizing:border-box}
+  main>*,section.card,.result-card{min-width:0;max-width:100%}
+  h1{font-size:22px;line-height:1.3;font-weight:900;margin:4px 0 6px;letter-spacing:.01em}
+  h1::after{content:"";display:block;height:4px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,var(--c-nikkei) 0 20%,var(--c-orukan) 20% 40%,var(--c-dow) 40% 60%,var(--c-sp500) 60% 80%,var(--c-sox) 80% 100%)}
+  .lead{color:var(--ink2);font-size:14px;margin:0 0 12px}
+  .lead strong{color:var(--ink)}
+  section.card{
+    background:var(--card);border:1px solid var(--line);border-radius:6px;
+    box-shadow:var(--shadow);padding:14px 14px;margin:0 0 10px;
+  }
+  h2{font-size:17px;font-weight:900;margin:0 0 3px;line-height:1.35;border-left:5px solid var(--accent);padding-left:9px}
+  .sec-note{color:var(--ink2);font-size:13px;margin:0 0 10px}
+  label.field{display:block;margin:0 0 10px;min-width:0;max-width:100%}
+  label.field:last-child{margin-bottom:0}
+  .flabel{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+  .fhelp{display:block;font-weight:400;color:var(--ink2);font-size:12px;margin-top:2px}
+  .money-wrap{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+  .money-wrap input{
+    flex:1 1 auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:17px;font-weight:700;
+    padding:7px 10px;min-height:40px;border:2px solid var(--line);border-radius:6px;
+    background:var(--card);color:var(--ink);text-align:right;
+  }
+  .money-wrap .unit{font-weight:700;font-size:14px;white-space:nowrap}
+  .man-hint{font-size:12px;color:var(--ink2);margin-top:3px;text-align:right;min-height:1.3em}
+  input[type="text"],input[type="number"],select{
+    width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block;
+    font:inherit;color:var(--ink);background:var(--card);
+    border:2px solid var(--line);border-radius:6px;min-height:38px;padding:6px 8px;
+  }
+  .money-wrap input[type="text"],.money-wrap input[type="number"]{display:block}
+  input::placeholder{color:var(--ink2);opacity:.6;font-weight:400}
+  .row2>*{min-width:0;max-width:100%}
+  .subfields,.split-row{min-width:0;max-width:100%}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  input:disabled{opacity:.5}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.row2{grid-template-columns:1fr}}
+  .shortfall{
+    background:var(--accent-soft);border-radius:6px;padding:10px 12px;margin-top:4px;
+    font-size:14px;
+  }
+  .shortfall b{font-size:17px}
+  /* セグメント選択 */
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1 1 140px;min-height:40px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+    border:2px solid var(--line);border-radius:6px;background:var(--card2);color:var(--ink);
+    padding:7px 10px;line-height:1.3;
+  }
+  .seg button small{display:block;font-weight:400;font-size:11px;color:var(--ink2)}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .seg button[aria-pressed="true"] small{color:inherit;opacity:.85}
+  .seg button:disabled{opacity:.38;cursor:not-allowed}
+  #indexSeg button{box-shadow:inset 0 5px 0 0 var(--line)}
+  #indexSeg button[data-index="all"]{box-shadow:inset 0 5px 0 0 var(--accent)}
+  #indexSeg button[data-index="nikkei"]{box-shadow:inset 0 5px 0 0 var(--c-nikkei)}
+  #indexSeg button[data-index="orukan"]{box-shadow:inset 0 5px 0 0 var(--c-orukan)}
+  #indexSeg button[data-index="dow"]{box-shadow:inset 0 5px 0 0 var(--c-dow)}
+  #indexSeg button[data-index="sp500"]{box-shadow:inset 0 5px 0 0 var(--c-sp500)}
+  #indexSeg button[data-index="sox"]{box-shadow:inset 0 5px 0 0 var(--c-sox)}
+  .seg.col{flex-direction:column}
+  .seg.col button{flex:none;text-align:left}
+  .seg.wrap3 button{flex:1 1 30%}
+  fieldset{border:0;margin:0 0 12px;padding:0}
+  fieldset:last-child{margin-bottom:0}
+  legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+  .disabled-block{opacity:.45}
+  .disabled-note{display:none;background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:8px 10px;font-size:13px;font-weight:700;margin-bottom:10px}
+  .disabled-note.show{display:block}
+  /* チェック行 */
+  .checkline{display:flex;gap:8px;align-items:flex-start;padding:6px 0;cursor:pointer;min-height:36px}
+  .checkline input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--accent)}
+  .checkline span{font-weight:700}
+  .checkline span small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+  .subfields{border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+  .subfields.off{display:none}
+  .exp-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .exp-head h3{font-size:15px;margin:0;font-weight:900;border-left:4px solid var(--gold);padding-left:8px}
+  .exp-tag{font-size:11px;color:var(--ink2)}
+  /* 指数分け */
+  .split-total{
+    background:var(--accent-soft);border-radius:6px;padding:10px 12px;margin-top:2px;font-size:14px;
+  }
+  .split-total b{font-size:18px}
+  .split-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:7px 9px;border-radius:6px;border-left:5px solid var(--line)}
+  .idx-nikkei{border-left-color:var(--c-nikkei);background:color-mix(in srgb,var(--c-nikkei) 7%,var(--card))}
+  .idx-orukan{border-left-color:var(--c-orukan);background:color-mix(in srgb,var(--c-orukan) 7%,var(--card))}
+  .idx-dow{border-left-color:var(--c-dow);background:color-mix(in srgb,var(--c-dow) 8%,var(--card))}
+  .idx-sp500{border-left-color:var(--c-sp500);background:color-mix(in srgb,var(--c-sp500) 7%,var(--card))}
+  .idx-sox{border-left-color:var(--c-sox);background:color-mix(in srgb,var(--c-sox) 7%,var(--card))}
+  .idx-nikkei input{border-color:color-mix(in srgb,var(--c-nikkei) 55%,var(--line))}
+  .idx-orukan input{border-color:color-mix(in srgb,var(--c-orukan) 55%,var(--line))}
+  .idx-dow input{border-color:color-mix(in srgb,var(--c-dow) 55%,var(--line))}
+  .idx-sp500 input{border-color:color-mix(in srgb,var(--c-sp500) 55%,var(--line))}
+  .idx-sox input{border-color:color-mix(in srgb,var(--c-sox) 55%,var(--line))}
+  .split-bar{display:flex;height:9px;border-radius:4px;overflow:hidden;margin-top:8px;background:var(--card2)}
+  .split-bar div{height:100%}
+  .split-row .dotbar{flex:none;width:11px;height:28px;border-radius:3px}
+  .split-row .slabel{flex:0 0 96px;font-weight:700;font-size:13px;line-height:1.3}
+  .split-row .slabel small{display:block;font-weight:400;color:var(--ink2);font-size:11px}
+  .split-row .money-wrap{flex:1}
+  @media (max-width:480px){.split-row{flex-wrap:wrap}.split-row .slabel{flex:1 1 100%}.split-row .dotbar{display:none}}
+  /* 結果 */
+  .result-card{
+    background:#173f63;color:#fff;border-radius:6px;padding:16px 14px;margin:0 0 10px;
+    box-shadow:var(--shadow);scroll-margin-top:12px;position:relative;overflow:hidden;
+  }
+  .result-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--c-nikkei) 0 20%,var(--c-orukan) 20% 40%,var(--c-dow) 40% 60%,var(--c-sp500) 60% 80%,var(--c-sox) 80% 100%)}
+  @media (prefers-color-scheme: dark){.result-card{background:#20456b}}
+  .result-label{font-size:14px;font-weight:700;opacity:.95;margin:0;border-left:5px solid #e5bc63;padding-left:9px}
+  .result-big{font-size:36px;font-weight:900;line-height:1.15;margin:4px 0 2px;letter-spacing:.01em}
+  .result-big .small{font-size:22px}
+  @media (max-width:420px){.result-big{font-size:30px}.result-big .small{font-size:19px}}
+  .result-sub{font-size:13px;opacity:.92;margin:3px 0 0}
+  .pattern-list{margin-top:8px;display:none}
+  .pattern-list.show{display:block}
+  .pattern-row{
+    display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.10);
+    border-radius:6px;padding:8px 10px;margin-bottom:6px;
+  }
+  .pattern-row:last-child{margin-bottom:0}
+  .pattern-row .chip{flex:none;width:13px;height:13px;border-radius:3px}
+  .pattern-row .pname{flex:0 0 118px;font-weight:900;font-size:14px;line-height:1.3}
+  .pattern-row .pname small{display:block;font-weight:400;font-size:11px;opacity:.85}
+  .pattern-row .pdur{font-size:22px;font-weight:900;line-height:1.2;margin-left:auto;text-align:right;white-space:nowrap}
+  .pattern-row.main .pdur{font-size:28px}
+  .pattern-row.main{background:linear-gradient(135deg,rgba(229,188,99,.30),rgba(229,188,99,.13));border:2px solid #e5bc63;box-shadow:0 2px 12px rgba(0,0,0,.20)}
+  .pattern-row.main .pdur{color:#ffe1a1}
+  .pattern-row .pdur .page{display:block;font-size:12px;font-weight:700;opacity:.85;white-space:normal;margin-top:2px}
+  @media (max-width:480px){.pattern-row .pdur{font-size:19px}.pattern-row.main .pdur{font-size:23px}.pattern-row .pname{flex-basis:100px;font-size:13px}}
+  .pattern-legend-note{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px}
+  .pattern-legend-note .chip{flex:none;width:13px;height:13px;border-radius:3px;margin-top:4px}
+  .diff-line{
+    display:none;margin-top:10px;background:rgba(255,255,255,.14);border-radius:6px;
+    padding:9px 11px;font-size:13px;font-weight:700;line-height:1.5;
+  }
+  .diff-line.show{display:block}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  @media (max-width:520px){.stat-grid{grid-template-columns:1fr}}
+  .stat{background:rgba(255,255,255,.10);border-radius:6px;padding:8px 10px}
+  .stat .k{font-size:12px;opacity:.85}
+  .stat .v{font-size:16px;font-weight:900}
+  /* グラフ */
+  .chart-wrap{width:100%}
+  svg.chart{width:100%;height:auto;display:block}
+  .legend-list{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+  .legend-list li{padding:4px 0;border-top:1px dashed var(--line);display:flex;gap:8px;align-items:baseline}
+  .legend-list .dot{flex:none;width:12px;height:12px;border-radius:4px;margin-top:4px}
+  details{margin-top:10px}
+  summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;font-size:14px}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:480px}
+  table.plain{min-width:0;font-size:13px}
+  table.plain th,table.plain td{padding:7px 4px}
+  table.plain th{white-space:normal}
+  @media (max-width:560px){.bigcol{display:none}}
+  th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;white-space:normal}
+  th{color:var(--ink2);font-size:12px}
+  td.zero{color:var(--warn);font-weight:700}
+  .bd-block{border-top:1px dashed var(--line);padding:9px 0 3px}
+  .bd-head{display:flex;gap:7px;align-items:center;font-size:14px}
+  .bd-head .dot{flex:none;width:12px;height:12px;border-radius:4px}
+  .bd-rate{color:var(--ink2);font-size:12px}
+  .bd-row{display:flex;justify-content:space-between;gap:10px;padding:2px 0 2px 16px;font-size:13px}
+  .bd-row .zero{color:var(--warn)}
+  .bar-row{display:flex;height:20px;border-radius:4px;overflow:hidden;margin:9px 0 3px;background:var(--card2)}
+  .bar-row div{height:100%}
+  .bar-legend{list-style:none;margin:6px 0 0;padding:0;font-size:13px}
+  .bar-legend li{display:flex;gap:10px;align-items:baseline;padding:4px 0}
+  .bar-legend .dot{flex:none;width:12px;height:12px;border-radius:4px;margin-top:4px}
+  .notice-red{
+    border:3px solid var(--warn);border-radius:6px;background:var(--warn-soft);
+    padding:11px 12px;margin:0 0 10px;
+  }
+  .notice-red h2{color:var(--warn);font-size:16px;margin:0 0 6px;border-left-color:var(--warn)}
+  .notice-red p{margin:0 0 5px;font-size:13px;line-height:1.55}
+  .notice-red p:last-child{margin-bottom:0}
+  .notice-red strong{color:var(--warn)}
+  .recalc-btn{
+    display:block;width:100%;min-height:52px;margin:0 0 10px;padding:10px 14px;
+    font:inherit;font-size:18px;font-weight:900;line-height:1.3;cursor:pointer;
+    background:var(--accent);color:var(--accent-ink);border:none;border-radius:6px;
+    box-shadow:var(--shadow);
+  }
+  .recalc-btn span{display:block;font-size:12px;font-weight:400;opacity:.88;margin-top:2px}
+  .recalc-btn:active{transform:scale(.99)}
+  .insight{font-size:14px;line-height:1.65}
+  .insight strong{background:linear-gradient(transparent 62%,var(--accent-soft) 62%)}
+  .notes{margin-top:14px;padding:0 4px}
+  .notes h2{font-size:14px;font-weight:700;border-left:4px solid var(--line);padding-left:8px;margin:0 0 6px;color:var(--ink2)}
+  .notes ul{margin:0;padding-left:20px}
+  .notes li{font-size:12.5px;line-height:1.7;color:var(--ink2);margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+  <h1>NISA取り崩しシミュレーション</h1>
+  <p class="lead">運用しながら取り崩すと、貯蓄が<strong>何年持つか</strong>。<strong>何歳まで働くか</strong>と<strong>働いている間の収入</strong>も入れて計算できます。「上昇が続いた時・中央値・低迷が続いた時」の3つの見方で比べられます。</p>
+
+  <!-- 基本 -->
+  <section class="card">
+    <h2>基本の数字</h2>
+    <p class="sec-note">今の年齢・貯蓄・生活費・年金です。貯蓄は万円単位で入れます。</p>
+
+    <fieldset>
+      <legend>貯蓄の入れ方</legend>
+      <div class="seg" role="group" aria-label="貯蓄の入れ方">
+        <button type="button" id="splitOff" aria-pressed="false">まとめて入れる<small>合計金額だけを入れます</small></button>
+        <button type="button" id="splitOn" aria-pressed="true">指数ごとに分ける<small>5つの指数に分けて入れます</small></button>
+      </div>
+    </fieldset>
+
+    <div id="singlePrincipal">
+      <label class="field">
+        <span class="flabel">貯蓄（元金）</span>
+        <span class="fhelp">万円単位で入れてください（2,000と入れれば2,000万円です）</span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="inPrincipal" value="2,000" autocomplete="off"><span class="unit">万円</span></span>
+        <span class="man-hint" id="hintPrincipal"></span>
+      </label>
+    </div>
+
+    <div id="splitPrincipal">
+      <p class="sec-note">金額は万円単位です（400と入れれば400万円）。</p>
+      <div class="split-row idx-nikkei">
+        <span class="dotbar" style="background:var(--c-nikkei)"></span>
+        <span class="slabel">日経<small>低迷4.3・中央値8.2・上昇11.8%</small></span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="splitNikkei" value="400" autocomplete="off" aria-label="日経の金額（万円）"><span class="unit">万円</span></span>
+      </div>
+      <div class="split-row idx-orukan">
+        <span class="dotbar" style="background:var(--c-orukan)"></span>
+        <span class="slabel">オルカン<small>低迷6.0・中央値10.8・上昇15.4%</small></span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="splitOrukan" value="400" autocomplete="off" aria-label="オルカンの金額（万円）"><span class="unit">万円</span></span>
+      </div>
+      <div class="split-row idx-dow">
+        <span class="dotbar" style="background:var(--c-dow)"></span>
+        <span class="slabel">ダウ<small>低迷8.2・中央値12.4・上昇16.0%</small></span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="splitDow" value="400" autocomplete="off" aria-label="ダウの金額（万円）"><span class="unit">万円</span></span>
+      </div>
+      <div class="split-row idx-sp500">
+        <span class="dotbar" style="background:var(--c-sp500)"></span>
+        <span class="slabel">S&amp;P500<small>低迷8.3・中央値13.1・上昇17.5%</small></span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="splitSp500" value="400" autocomplete="off" aria-label="S&P500の金額（万円）"><span class="unit">万円</span></span>
+      </div>
+      <div class="split-row idx-sox">
+        <span class="dotbar" style="background:var(--c-sox)"></span>
+        <span class="slabel">SOX<small>低迷9.2・中央値16.4・上昇23.5%</small></span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="splitSox" value="400" autocomplete="off" aria-label="SOXの金額（万円）"><span class="unit">万円</span></span>
+      </div>
+      <div class="split-total" id="splitTotal"></div>
+      <div class="split-bar" id="splitBar" aria-hidden="true"></div>
+      <p class="sec-note" style="margin-top:10px">取り崩しは合計から、割合で減ります。</p>
+    </div>
+
+    <div class="row2">
+      <label class="field">
+        <span class="flabel">生活費（毎月）</span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="inLiving" value="200,000" autocomplete="off"><span class="unit">円</span></span>
+        <span class="man-hint" id="hintLiving"></span>
+      </label>
+      <label class="field">
+        <span class="flabel">年金（毎月）</span>
+        <span class="money-wrap"><input type="text" inputmode="numeric" id="inPension" value="100,000" autocomplete="off"><span class="unit">円</span></span>
+        <span class="man-hint" id="hintPension"></span>
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="flabel">今の年齢</span>
+      <span class="money-wrap"><input type="number" id="inAge" value="55" min="0" max="100" step="1" placeholder="例：55"><span class="unit">歳</span></span>
+    </label>
+
+    <fieldset>
+      <legend>年金をもらい始める年齢</legend>
+      <div class="seg" role="group" aria-label="年金をもらい始める年齢" id="pensionSeg">
+        <button type="button" data-page="60" aria-pressed="true">60歳から<small id="pensionNote60"></small></button>
+        <button type="button" data-page="65" aria-pressed="false">65歳から<small id="pensionNote65"></small></button>
+      </div>
+      <p class="sec-note" style="margin-top:10px">年金が始まるまでは生活費の全額を貯蓄から取り崩し、始まった後は（生活費 − 年金）の不足分だけを取り崩します。</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>働く期間と収入</legend>
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">何歳まで働くか</span>
+          <span class="money-wrap"><input type="number" id="inWorkUntil" value="60" min="0" max="100" step="1" placeholder="例：60"><span class="unit">歳</span></span>
+          <span class="man-hint" id="workYearsNote"></span>
+        </label>
+        <label class="field">
+          <span class="flabel">働いている間の収入（毎月）</span>
+          <span class="money-wrap"><input type="text" inputmode="numeric" id="inWorkIncome" value="300,000" autocomplete="off"><span class="unit">円</span></span>
+          <span class="man-hint" id="hintWorkIncome"></span>
+        </label>
+      </div>
+      <p class="sec-note" style="margin-top:10px">働いている間は、収入で生活費と「数年で終わる支払い」をまかないます。余れば貯蓄に足し、足りなければ貯蓄から引きます。仕事を辞めてから年金が始まるまでは生活費の全額を、年金が始まった後は不足分（生活費 − 年金）だけを取り崩します。大きな出費は今まで通り貯蓄から引きます。</p>
+    </fieldset>
+
+    <div class="shortfall" id="shortfallBox"></div>
+  </section>
+
+  <!-- 数年で終わる支払い -->
+  <section class="card">
+    <h2>数年で終わる支払い（ローンなど）</h2>
+    <p class="sec-note">生活費とは別に、数年続いて終わる支払いです。</p>
+    <label class="checkline">
+      <input type="checkbox" id="payUse" checked>
+      <span>この支払いを入れる<small>使わない場合はチェックを外してください</small></span>
+    </label>
+    <div class="subfields" id="payFields">
+      <label class="field">
+        <span class="flabel">名前</span>
+        <input type="text" id="payName" value="車のローン" placeholder="例：車のローン・学費・住宅ローン">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">月の金額</span>
+          <span class="money-wrap"><input type="text" inputmode="numeric" id="payAmount" value="50,000" autocomplete="off"><span class="unit">円</span></span>
+          <span class="man-hint" id="hintPay"></span>
+        </label>
+        <label class="field">
+          <span class="flabel">あと何年で終わるか</span>
+          <span class="money-wrap"><input type="number" id="payYears" value="4" min="0" max="40" step="1" placeholder="例：4"><span class="unit">年</span></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 大きな出費 -->
+  <section class="card">
+    <h2>大きな出費（2つまで）</h2>
+    <p class="sec-note">「何年後に、いくら」です。</p>
+
+    <div class="exp-head"><h3>出費 1</h3><span class="exp-tag">例：旅行</span></div>
+    <label class="checkline">
+      <input type="checkbox" id="exp1Use" checked>
+      <span>この出費を入れる</span>
+    </label>
+    <div class="subfields" id="exp1Fields">
+      <label class="field">
+        <span class="flabel">出費の名前</span>
+        <input type="text" id="exp1Name" value="旅行" style="width:100%">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">1回分の金額</span>
+          <span class="money-wrap"><input type="text" inputmode="numeric" id="exp1Amount" value="300,000" autocomplete="off"><span class="unit">円</span></span>
+          <span class="man-hint" id="hintExp1"></span>
+        </label>
+        <label class="field">
+          <span class="flabel">1年に何回</span>
+          <select id="exp1PerYear" style="width:100%">
+            <option value="1">年1回</option>
+            <option value="2" selected>年2回</option>
+            <option value="3">年3回</option>
+            <option value="4">年4回</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">最初は 何年後</span>
+          <span class="money-wrap"><input type="number" id="exp1First" value="1" min="0" max="40" step="1"><span class="unit">年後</span></span>
+        </label>
+        <label class="field">
+          <span class="flabel">繰り返し</span>
+          <select id="exp1Repeat" style="width:100%">
+            <option value="0">繰り返さない（1回だけ）</option>
+            <option value="1" selected>毎年</option>
+            <option value="2">2年ごと</option>
+            <option value="3">3年ごと</option>
+            <option value="5">5年ごと</option>
+            <option value="7">7年ごと</option>
+            <option value="10">10年ごと</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div style="height:18px"></div>
+    <div class="exp-head"><h3>出費 2</h3><span class="exp-tag">必要な時だけ</span></div>
+    <label class="checkline">
+      <input type="checkbox" id="exp2Use">
+      <span>この出費を入れる<small>例：5年後に100万円、7年ごと など</small></span>
+    </label>
+    <div class="subfields off" id="exp2Fields">
+      <label class="field">
+        <span class="flabel">出費の名前</span>
+        <input type="text" id="exp2Name" value="" placeholder="例：家の修繕" style="width:100%">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">1回分の金額</span>
+          <span class="money-wrap"><input type="text" inputmode="numeric" id="exp2Amount" value="" placeholder="1,000,000" autocomplete="off"><span class="unit">円</span></span>
+          <span class="man-hint" id="hintExp2"></span>
+        </label>
+        <label class="field">
+          <span class="flabel">1年に何回</span>
+          <select id="exp2PerYear" style="width:100%">
+            <option value="1" selected>年1回</option>
+            <option value="2">年2回</option>
+            <option value="3">年3回</option>
+            <option value="4">年4回</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">
+          <span class="flabel">最初は 何年後</span>
+          <span class="money-wrap"><input type="number" id="exp2First" value="5" min="0" max="40" step="1"><span class="unit">年後</span></span>
+        </label>
+        <label class="field">
+          <span class="flabel">繰り返し</span>
+          <select id="exp2Repeat" style="width:100%">
+            <option value="0" selected>繰り返さない（1回だけ）</option>
+            <option value="1">毎年</option>
+            <option value="2">2年ごと</option>
+            <option value="3">3年ごと</option>
+            <option value="5">5年ごと</option>
+            <option value="7">7年ごと</option>
+            <option value="10">10年ごと</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 運用のしかた -->
+  <section class="card">
+    <h2>運用のしかた</h2>
+    <div id="investControls">
+      <fieldset id="indexFieldset">
+        <legend>指数（まとめての場合）</legend>
+        <div class="seg wrap3" role="group" aria-label="指数の選択" id="indexSeg">
+          <button type="button" data-index="all" aria-pressed="true">5つの平均<small>低迷7.2・中央値12.2・上昇16.8%</small></button>
+          <button type="button" data-index="nikkei" aria-pressed="false">日経<small>低迷4.3・中央値8.2・上昇11.8%</small></button>
+          <button type="button" data-index="orukan" aria-pressed="false">オルカン<small>低迷6.0・中央値10.8・上昇15.4%</small></button>
+          <button type="button" data-index="dow" aria-pressed="false">ダウ<small>低迷8.2・中央値12.4・上昇16.0%</small></button>
+          <button type="button" data-index="sp500" aria-pressed="false">S&amp;P500<small>低迷8.3・中央値13.1・上昇17.5%</small></button>
+          <button type="button" data-index="sox" aria-pressed="false">SOX<small>低迷9.2・中央値16.4・上昇23.5%</small></button>
+        </div>
+        <p class="sec-note" style="margin-top:10px" id="indexNote">年率はモンテカルロ法で試算した目安です（低迷／中央値／上昇）。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>結果は4本の線で同時に表示します</legend>
+        <div class="pattern-legend-note"><span class="chip" style="background:var(--line-good)"></span><span><strong>上昇が続いた時</strong> ― 選んだ指数（指数ごとに分けた場合は各指数）の「上昇」の年率が続いた場合</span></div>
+        <div class="pattern-legend-note"><span class="chip" style="background:var(--line-mid)"></span><span><strong>中央値</strong> ― 選んだ指数（指数ごとに分けた場合は各指数）の「中央値」の年率が続いた場合（計画の目安）</span></div>
+        <div class="pattern-legend-note"><span class="chip" style="background:var(--line-bad)"></span><span><strong>低迷が続いた時</strong> ― 選んだ指数（指数ごとに分けた場合は各指数）の「低迷」の年率が続いた場合</span></div>
+        <div class="pattern-legend-note"><span class="chip" style="background:var(--line-none)"></span><span><strong>運用しない場合</strong> ― 利回り0%で、そのまま取り崩した場合（比べるための基準）</span></div>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- 結果へ移動するボタン（計算は自動） -->
+  <button type="button" id="recalcBtn" class="recalc-btn">結果を見る<span>計算は自動で済んでいます。押すと結果の場所へ移動します</span></button>
+
+  <!-- 結果 -->
+  <div class="result-card" id="resultSection" aria-live="polite">
+    <p class="result-label" id="resultLabel">この取り崩し方だと、貯蓄は</p>
+    <p class="result-big" id="resultBig">―</p>
+    <p class="result-sub" id="resultSub"></p>
+    <div class="pattern-list" id="patternList"></div>
+    <div class="stat-grid">
+      <div class="stat"><div class="k">毎月の取り崩し（年金開始後・支払いがある間）</div><div class="v" id="statMonthly1">―</div></div>
+      <div class="stat"><div class="k">毎月の取り崩し（年金開始後・支払いが終わった後）</div><div class="v" id="statMonthly2">―</div></div>
+      <div class="stat"><div class="k">大きな出費（年平均）</div><div class="v" id="statBigYear">―</div></div>
+      <div class="stat"><div class="k">中央値の年率</div><div class="v" id="statRate">―</div></div>
+    </div>
+    <p class="result-sub">金額は万円単位で表示しています（1万円未満は四捨五入）。</p>
+  </div>
+
+  <!-- グラフ -->
+  <section class="card" id="chartSection">
+    <h2>年ごとの残高</h2>
+    <div class="chart-wrap" id="chartWrap"></div>
+    <ul class="legend-list" id="chartLegend"></ul>
+    <details>
+      <summary>くわしく見る（年ごとの表）</summary>
+      <p class="sec-note">単位は万円です。</p>
+      <div class="table-scroll">
+      <table class="plain">
+        <thead id="yearHead"><tr><th>年</th><th>年末の残高</th><th>その年の大きな出費</th></tr></thead>
+        <tbody id="yearTable"></tbody>
+      </table>
+      </div>
+    </details>
+  </section>
+
+  <!-- 指数ごとの内訳 -->
+  <section class="card" id="breakdownCard">
+    <h2>指数ごとの内訳</h2>
+    <details>
+      <summary>くわしく見る</summary>
+      <p class="sec-note">金額は万円単位です（1万円未満は四捨五入）。</p>
+      <p class="sec-note" id="breakdownNote"></p>
+      <div id="breakdownBody"></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>注意と見方</h2>
+    <details>
+      <summary>くわしく見る</summary>
+      <p class="insight">対象は、NISAで買える指数ファンドを想定しています。</p>
+      <p class="insight">手数料・年金の改定などは入れていません。指数の平均利回りは見る期間によって変わります。大きな買い物の時期が少しずれるだけでも、結果は変わります。指数ごとに分けた場合、毎月の取り崩しは各指数の残高の割合に応じて減らして計算しています。</p>
+      <p class="insight">取り崩しでは、最初の数年の動きが大きく効きます。グラフの赤い線（低迷が続いた時）と青い線（中央値）の差を見てみてください。指数ごとに分けると、<strong>利回りの高い指数ほど長く残りやすい</strong>ことも内訳で見えます。</p>
+    </details>
+  </section>
+
+  <!-- 注釈 -->
+  <section class="notes" aria-label="注釈">
+    <h2>注釈</h2>
+    <ul>
+      <li>『上昇が続いた時』と『低迷が続いた時』の幅と、真ん中の『中央値』は、過去20年（2006〜2025年）の年ごとの成績をもとに、モンテカルロ法で1万回試して決めています。真ん中は平均値ではなく中央値（試した結果のちょうど真ん中の値）を使っています。</li>
+      <li>この計算は過去の実績をもとにしたもので、将来の成果を約束するものではありません。</li>
+      <li>NISAの前提で計算しているため、税金は入れていません。</li>
+      <li>ダウ・S&amp;P500・オルカンは中身が大きく重なります。名前が違っても、分散にならないことがあります。</li>
+      <li>このツールは、個人が作った無料の計算ツールです。投資のおすすめではありません。</li>
+      <li>年金は、選んだ年齢（60歳または65歳）から毎月入る前提で計算しています。年金額はその後も変わらないものとしています。</li>
+      <li>働く収入は、入れた年齢まで毎月同じ金額が入る前提です。働いている間は収入で生活費と数年で終わる支払いをまかない、余りは貯蓄に足し、足りなければ貯蓄から引きます。税金・社会保険料などは収入から引かず、入れた金額のまま計算しています。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  // 年率（低迷／中央値／上昇）：過去20年の年次成績からモンテカルロ法で1万回試行した数字
+  // 「5つの平均」は各指数の数字の平均（低迷7.2／中央値12.2／上昇16.8）
+  var INDEX_RATES = {
+    all:    { low: 0.072, avg: 0.122, high: 0.168 },
+    nikkei: { low: 0.043, avg: 0.082, high: 0.118 },
+    orukan: { low: 0.060, avg: 0.108, high: 0.154 },
+    dow:    { low: 0.082, avg: 0.124, high: 0.160 },
+    sp500:  { low: 0.083, avg: 0.131, high: 0.175 },
+    sox:    { low: 0.092, avg: 0.164, high: 0.235 }
+  };
+  var INDEX_NAMES = { all: "5つの平均", nikkei: "日経", orukan: "オルカン", dow: "ダウ", sp500: "S&P500", sox: "SOX" };
+  var SPLIT_KEYS = [
+    { key: "nikkei", input: "splitNikkei", color: "var(--c-nikkei)" },
+    { key: "orukan", input: "splitOrukan", color: "var(--c-orukan)" },
+    { key: "dow",    input: "splitDow",    color: "var(--c-dow)" },
+    { key: "sp500",  input: "splitSp500",  color: "var(--c-sp500)" },
+    { key: "sox",    input: "splitSox",    color: "var(--c-sox)" }
+  ];
+  var MAX_MONTHS = 720; // 60年
+
+  var state = { index: "all", split: true, pensionAge: 60 };
+
+  function $(id){ return document.getElementById(id); }
+  function parseMoney(el){
+    var v = (el.value || "").replace(/[^0-9]/g, "");
+    return v === "" ? 0 : parseInt(v, 10);
+  }
+  // 貯蓄欄は万円単位で入力する（入れた数字×1万円＝円）
+  function parseMan(el){
+    return parseMoney(el) * 10000;
+  }
+  function currentAge(){
+    var v = parseInt($("inAge").value, 10);
+    if (isNaN(v) || v < 0) return 55;
+    return Math.min(v, 100);
+  }
+  function workUntilAge(){
+    var v = parseInt($("inWorkUntil").value, 10);
+    if (isNaN(v) || v < 0) return 60;
+    return Math.min(v, 100);
+  }
+  function fmt(n){ return Math.round(n).toLocaleString("ja-JP"); }
+  function esc(t){ return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function fmtMan(n){
+    if (n >= 10000) return "約" + (Math.round(n/100)/100).toLocaleString("ja-JP") + "万円";
+    return fmt(n) + "円";
+  }
+  function manHint(n){ return n > 0 ? "＝ " + fmtMan(n) : ""; }
+  function parseYears(el, fallback){
+    var v = parseInt(el.value, 10);
+    if (isNaN(v) || v < 0) return fallback;
+    return Math.min(v, 60);
+  }
+
+  // 金額欄：入力中にカンマ区切りへ整形
+  var moneyIds = ["inPrincipal","inLiving","inPension","inWorkIncome","payAmount","exp1Amount","exp2Amount","splitNikkei","splitOrukan","splitDow","splitSp500","splitSox"];
+  moneyIds.forEach(function(id){
+    var el = $(id);
+    el.addEventListener("input", function(){
+      var digits = el.value.replace(/[^0-9]/g, "");
+      el.value = digits === "" ? "" : parseInt(digits, 10).toLocaleString("ja-JP");
+      recalc();
+    });
+    el.addEventListener("blur", function(){ recalc(); });
+  });
+  ["payYears","exp1First","exp2First","inAge","inWorkUntil"].forEach(function(id){
+    $(id).addEventListener("input", recalc);
+    $(id).addEventListener("change", recalc);
+  });
+  ["payName","exp1Name","exp2Name"].forEach(function(id){
+    $(id).addEventListener("input", recalc);
+  });
+  ["exp1PerYear","exp1Repeat","exp2PerYear","exp2Repeat"].forEach(function(id){
+    $(id).addEventListener("change", recalc);
+  });
+
+  function bindToggle(checkId, fieldsId){
+    $(checkId).addEventListener("change", function(){
+      $(fieldsId).classList.toggle("off", !$(checkId).checked);
+      recalc();
+    });
+  }
+  bindToggle("payUse","payFields");
+  bindToggle("exp1Use","exp1Fields");
+  bindToggle("exp2Use","exp2Fields");
+
+  // 貯蓄の入れ方（まとめて／指数ごと）
+  function setSplit(on){
+    state.split = on;
+    $("splitOn").setAttribute("aria-pressed", on ? "true" : "false");
+    $("splitOff").setAttribute("aria-pressed", on ? "false" : "true");
+    $("splitPrincipal").style.display = on ? "" : "none";
+    $("singlePrincipal").style.display = on ? "none" : "";
+    document.querySelectorAll("#indexSeg button").forEach(function(b){ b.disabled = on; });
+    $("indexNote").textContent = on
+      ? "指数ごとに分けているため、この選択は使いません。"
+      : "年率はモンテカルロ法で試算した目安です（低迷／中央値／上昇）。";
+    recalc();
+  }
+  $("splitOn").addEventListener("click", function(){ setSplit(true); });
+  $("splitOff").addEventListener("click", function(){ setSplit(false); });
+
+  // 年金をもらい始める年齢の切替（60歳／65歳）
+  document.querySelectorAll("#pensionSeg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.pensionAge = parseInt(b.getAttribute("data-page"), 10);
+      document.querySelectorAll("#pensionSeg button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      recalc();
+    });
+  });
+
+  // 指数の切替
+  document.querySelectorAll("#indexSeg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.index = b.getAttribute("data-index");
+      document.querySelectorAll("#indexSeg button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      recalc();
+    });
+  });
+  function readExpense(prefix){
+    if (!$(prefix + "Use").checked) return null;
+    var amount = parseMoney($(prefix + "Amount"));
+    if (amount <= 0) return null;
+    return {
+      name: ($(prefix + "Name").value || "").trim() || "大きな出費",
+      amount: amount,
+      perYear: parseInt($(prefix + "PerYear").value, 10) || 1,
+      first: parseYears($(prefix + "First"), 1),
+      repeat: parseInt($(prefix + "Repeat").value, 10) || 0
+    };
+  }
+
+  function splitAmounts(){
+    var out = {};
+    SPLIT_KEYS.forEach(function(s){ out[s.key] = parseMan($(s.input)); });
+    return out;
+  }
+  function totalPrincipal(){
+    if (state.split) {
+      var a = splitAmounts(), t = 0;
+      for (var k in a) t += a[k];
+      return t;
+    }
+    return parseMan($("inPrincipal"));
+  }
+
+  function readInputs(){
+    var pay = null;
+    if ($("payUse").checked) {
+      var pa = parseMoney($("payAmount"));
+      var py = parseYears($("payYears"), 0);
+      if (pa > 0 && py > 0) pay = { name: ($("payName").value || "").trim() || "数年で終わる支払い", amount: pa, years: py };
+    }
+    var exps = [];
+    var e1 = readExpense("exp1"); if (e1) exps.push(e1);
+    var e2 = readExpense("exp2"); if (e2) exps.push(e2);
+    var age = currentAge();
+    var wAge = workUntilAge();
+    return {
+      principal: totalPrincipal(),
+      living: parseMoney($("inLiving")),
+      pension: parseMoney($("inPension")),
+      age: age,
+      pensionAge: state.pensionAge,
+      pensionStartMonths: Math.max(0, state.pensionAge - age) * 12,
+      workUntilAge: wAge,
+      workIncome: parseMoney($("inWorkIncome")),
+      workMonths: Math.max(0, wAge - age) * 12,
+      pay: pay,
+      expenses: exps
+    };
+  }
+
+  // バケット（指数ごとの財布）をパターンごとに作る：high（上昇）/ avg（中央値）/ low（低迷）/ none（運用しない）
+  function bucketsFor(scenario){
+    if (scenario === "none") {
+      // 基準の線：運用しない（利回り0%）で、合計をそのまま取り崩す
+      return [{ key: "none", name: "運用しない場合", start: totalPrincipal(), rate: 0, color: "var(--line-none)" }];
+    }
+    if (state.split) {
+      var a = splitAmounts();
+      return SPLIT_KEYS.map(function(s){
+        return { key: s.key, name: INDEX_NAMES[s.key], start: a[s.key], rate: INDEX_RATES[s.key][scenario], color: s.color };
+      });
+    }
+    return [{ key: state.index, name: INDEX_NAMES[state.index], start: parseMan($("inPrincipal")), rate: INDEX_RATES[state.index][scenario], color: "var(--accent)" }];
+  }
+
+  // その月（1始まり）に発生する大きな出費の合計
+  function expenseAtMonth(exps, month){
+    var total = 0;
+    exps.forEach(function(e){
+      var years = [];
+      if (e.repeat === 0) {
+        years.push(e.first);
+      } else {
+        var y = e.first;
+        while (y <= 60) { years.push(y); y += e.repeat; if (e.first === 0 && y === e.repeat) {} }
+        if (e.first === 0 && years.indexOf(0) < 0) years.unshift(0);
+      }
+      years.forEach(function(yy){
+        for (var k = 1; k <= e.perYear; k++){
+          var m;
+          if (yy === 0) m = k;
+          else m = (yy - 1) * 12 + Math.round(k * 12 / e.perYear);
+          if (m === month) total += e.amount;
+        }
+      });
+    });
+    return total;
+  }
+
+  // 月次シミュレーション（バケット方式）
+  function simulate(inp, buckets){
+    var bals = buckets.map(function(b){ return b.start; });
+    var mRates = buckets.map(function(b){ return Math.pow(1 + b.rate, 1/12) - 1; });
+    var shortfall = inp.living - inp.pension;
+    function snap(year, big){
+      var t = 0; bals.forEach(function(v){ t += v; });
+      return { year: year, balance: Math.max(0, t), buckets: bals.slice(), big: big || 0 };
+    }
+    var yearly = [snap(0, 0)];
+    var yearBig = 0;
+    var monthsLasted = MAX_MONTHS;
+    var depleted = false;
+    for (var m = 1; m <= MAX_MONTHS; m++){
+      var i;
+      for (i = 0; i < bals.length; i++) bals[i] = bals[i] * (1 + mRates[i]);
+      // 3段階で計算する：
+      // ①働いている間は収入で生活費と数年で終わる支払いをまかない、余りは貯蓄に足し、足りなければ貯蓄から引く
+      // ②仕事を辞めてから年金が始まるまでは、生活費の全額を取り崩す
+      // ③年金が始まった後は、不足分（生活費−年金）だけを取り崩す
+      // 大きな出費は今まで通り貯蓄から引く（収入・年金と相殺した後の差額として扱うため、結果は同じになる）
+      var payAmt = (inp.pay && m <= inp.pay.years * 12) ? inp.pay.amount : 0;
+      var ex = expenseAtMonth(inp.expenses, m);
+      var income = m <= inp.workMonths ? inp.workIncome : 0;
+      var pens = m > inp.pensionStartMonths ? inp.pension : 0;
+      var out = inp.living + payAmt + ex - income - pens;
+      yearBig += ex;
+      var total = 0; bals.forEach(function(v){ total += v; });
+      if (out >= 0) {
+        if (total - out <= 0) {
+          monthsLasted = m - 1;
+          depleted = true;
+          for (i = 0; i < bals.length; i++) bals[i] = 0;
+          yearly.push(snap(Math.ceil(m/12), yearBig));
+          break;
+        }
+        if (total > 0) for (i = 0; i < bals.length; i++) bals[i] -= out * (bals[i] / total);
+      } else {
+        // 年金が余る分は割合で積み増し（バケットが全部0なら均等）
+        if (total > 0) for (i = 0; i < bals.length; i++) bals[i] -= out * (bals[i] / total);
+        else for (i = 0; i < bals.length; i++) bals[i] -= out / bals.length;
+      }
+      if (m % 12 === 0) {
+        yearly.push(snap(m/12, yearBig));
+        yearBig = 0;
+      }
+    }
+    return { months: monthsLasted, depleted: depleted, yearly: yearly };
+  }
+
+  function durationText(months, depleted){
+    if (!depleted) return { big: "60年以上", sub: "60年たっても貯蓄が残る計算です。" };
+    var y = Math.floor(months / 12), mo = months % 12;
+    if (y === 0 && mo === 0) return { big: "1か月未満", sub: "今の条件では、すぐに貯蓄が尽きてしまいます。" };
+    var big = y + "<span class=\"small\">年</span>" + (mo > 0 ? " " + mo + "<span class=\"small\">か月</span>" : "");
+    return { big: big, sub: "今の条件で取り崩し続けると、" + y + "年" + (mo > 0 ? mo + "か月" : "") + "で貯蓄が尽きる計算です。" };
+  }
+  // 持つ期間を「何歳まで」に換算した表示
+  function ageText(months, depleted){
+    var age = currentAge();
+    if (!depleted) return (age + 60) + "歳でも残ります";
+    var total = age * 12 + months;
+    var y = Math.floor(total / 12), mo = total % 12;
+    return y + "歳" + (mo > 0 ? mo + "か月" : "") + "まで";
+  }
+  function durationPlain(months, depleted){
+    if (!depleted) return "60年以上";
+    var y = Math.floor(months / 12), mo = months % 12;
+    if (y === 0 && mo === 0) return "1か月未満";
+    return y + "年" + (mo > 0 ? mo + "か月" : "");
+  }
+  function avgRateLabel(){
+    if (state.split) return "各指数の中央値";
+    return INDEX_NAMES[state.index] + " 年" + (INDEX_RATES[state.index].avg*100).toFixed(1) + "%";
+  }
+  function rateDesc(scenario, word){
+    if (state.split) return "各指数の" + word + "の年率";
+    var r = INDEX_RATES[state.index][scenario];
+    return INDEX_NAMES[state.index] + " 年" + (r*100).toFixed(1) + "%";
+  }
+
+  // series: [{name, color, res, dashed}]
+  function fmtWan(v){
+    if (v <= 0) return "0円";
+    return Math.round(v/10000).toLocaleString("ja-JP") + "万円";
+  }
+
+  // series: [{name, color, res, dashed, clipOk}]
+  function drawChart(series, inp){
+    var wrap = $("chartWrap");
+    // 表示年数：尽きるシナリオの最後の年＋3年（最大40年）
+    var finiteYears = [];
+    series.forEach(function(sr){ if (sr.res.depleted) finiteYears.push(sr.res.yearly[sr.res.yearly.length-1].year); });
+    var baseYear;
+    if (finiteYears.length) baseYear = Math.max.apply(null, finiteYears);
+    else baseYear = Math.max.apply(null, series.map(function(sr){ return sr.res.yearly[sr.res.yearly.length-1].year; }));
+    var showYears = Math.min(Math.max(baseYear + 3, 12), 40);
+    // 縦軸：表示範囲内の最大値。ただし「上昇が続いた時」だけが突出する場合は上限で止める
+    var maxAll = inp.principal, maxOther = inp.principal;
+    series.forEach(function(sr){
+      sr.res.yearly.forEach(function(p){
+        if (p.year <= showYears) {
+          if (p.balance > maxAll) maxAll = p.balance;
+          if (!sr.clipOk && p.balance > maxOther) maxOther = p.balance;
+        }
+      });
+    });
+    var clipped = false, maxBal = maxAll;
+    if (maxOther > 0 && maxAll > maxOther * 3) { maxBal = maxOther * 1.1; clipped = true; }
+    if (maxBal <= 0) maxBal = 1;
+    var W = 640, H = 260, L = 64, R = 12, T = 12, B = 32;
+    var iw = W - L - R, ih = H - T - B;
+    function X(year){ return L + (year / showYears) * iw; }
+    function Y(v){ var y = T + ih - (v / maxBal) * ih; return y < T ? T : y; }
+    var s = "";
+    s += '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="年ごとの残高グラフ">';
+    for (var g = 0; g <= 4; g++){
+      var v = maxBal * g / 4, y = T + ih - (v / maxBal) * ih;
+      s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W-R) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="' + (L-8) + '" y="' + (y+5) + '" text-anchor="end" font-size="13" fill="var(--ink2)">' + Math.round(v/10000).toLocaleString("ja-JP") + '万</text>';
+    }
+    if (inp.pay) {
+      var px = X(inp.pay.years);
+      s += '<line x1="' + px + '" y1="' + T + '" x2="' + px + '" y2="' + (T+ih) + '" style="stroke:var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>';
+      s += '<text x="' + Math.min(px+6, W-150) + '" y="' + (T+16) + '" font-size="13" font-weight="700" style="fill:var(--gold)">' + inp.pay.years + '年：支払い終了</text>';
+    }
+    if (inp.workMonths > 0) {
+      var wkY = inp.workMonths / 12;
+      if (wkY <= showYears) {
+        var wx = X(wkY);
+        s += '<line x1="' + wx + '" y1="' + T + '" x2="' + wx + '" y2="' + (T+ih) + '" style="stroke:var(--navy)" stroke-width="2" stroke-dasharray="5 4"/>';
+        s += '<text x="' + Math.min(wx+6, W-210) + '" y="' + (T+ih-30) + '" font-size="13" font-weight="700" style="fill:var(--navy)">' + wkY + '年：仕事を辞める（' + inp.workUntilAge + '歳）</text>';
+      }
+    }
+    if (inp.pensionStartMonths > 0) {
+      var psY = inp.pensionStartMonths / 12;
+      if (psY <= showYears) {
+        var sx = X(psY);
+        s += '<line x1="' + sx + '" y1="' + T + '" x2="' + sx + '" y2="' + (T+ih) + '" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>';
+        s += '<text x="' + Math.min(sx+6, W-190) + '" y="' + (T+ih-10) + '" font-size="13" font-weight="700" style="fill:var(--accent)">' + psY + '年：年金開始（' + inp.pensionAge + '歳）</text>';
+      }
+    }
+    inp.expenses.forEach(function(e, idx){
+      if (e.first > 0 && e.first <= showYears) {
+        var ex = X(e.first);
+        s += '<line x1="' + ex + '" y1="' + T + '" x2="' + ex + '" y2="' + (T+ih) + '" style="stroke:var(--warn)" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.75"/>';
+        s += '<text x="' + Math.min(ex+6, W-170) + '" y="' + (T + 36 + idx*20) + '" font-size="13" font-weight="700" style="fill:var(--warn)">' + e.first + '年後：' + esc(e.name) + '</text>';
+      }
+    });
+    series.forEach(function(sr){
+      var data = [];
+      sr.res.yearly.forEach(function(p){ if (p.year <= showYears) data.push(p); });
+      if (data.length < 2) return;
+      var path = "";
+      data.forEach(function(p, i){
+        path += (i === 0 ? "M" : "L") + X(p.year).toFixed(1) + " " + Y(Math.max(0, p.balance)).toFixed(1) + " ";
+      });
+      s += '<path d="' + path + '" fill="none" style="stroke:' + sr.color + '" stroke-width="' + (sr.dashed ? 2.5 : 3) + '" ' + (sr.dashed ? 'stroke-dasharray="7 5"' : '') + ' stroke-linejoin="round"/>';
+      data.forEach(function(p){
+        if (p.balance <= maxBal) s += '<circle cx="' + X(p.year) + '" cy="' + Y(Math.max(0,p.balance)) + '" r="3" style="fill:' + sr.color + '"/>';
+      });
+    });
+    for (var yr = 0; yr <= showYears; yr += 5) {
+      s += '<text x="' + X(yr) + '" y="' + (H-14) + '" text-anchor="middle" font-size="13" fill="var(--ink2)">' + yr + '年</text>';
+    }
+    s += "</svg>";
+    wrap.innerHTML = s;
+
+    var leg = "";
+    series.forEach(function(sr){
+      leg += '<li><span class="dot" style="background:' + sr.color + '"></span><span><strong>' + sr.name + '</strong>：' + durationPlain(sr.res.months, sr.res.depleted) + '持ちます</span></li>';
+    });
+    if (clipped) leg += '<li><span class="dot" style="background:var(--line-good)"></span><span>「上昇が続いた時」は増え続けるため、線はグラフの上限で止めています。</span></li>';
+    var beyond = series.some(function(sr){ return !sr.res.depleted; });
+    if (beyond) leg += '<li><span class="dot" style="background:var(--line)"></span><span>グラフは' + showYears + '年までを表示しています。</span></li>';
+    if (inp.workMonths > 0) leg += '<li><span class="dot" style="background:var(--navy)"></span><span>仕事は' + inp.workUntilAge + '歳まで（あと' + (inp.workMonths / 12) + '年）・収入は月' + fmtWan(inp.workIncome) + '。その間は収入で生活費などをまかない、余りは貯蓄に足します</span></li>';
+    else leg += '<li><span class="dot" style="background:var(--navy)"></span><span>今の年齢では、すでに仕事を辞めている前提です（働く収入は入りません）</span></li>';
+    if (inp.pay) leg += '<li><span class="dot" style="background:var(--gold)"></span><span>「' + esc(inp.pay.name) + '」は' + inp.pay.years + '年で終了</span></li>';
+    if (inp.pensionStartMonths > 0) leg += '<li><span class="dot" style="background:var(--accent)"></span><span>年金は' + (inp.pensionStartMonths / 12) + '年後（' + inp.pensionAge + '歳）から始まります。それまでは生活費の全額を取り崩します</span></li>';
+    inp.expenses.forEach(function(e){
+      var per = e.repeat === 0 ? "1回だけ" : (e.repeat === 1 ? "毎年" : e.repeat + "年ごと");
+      leg += '<li><span class="dot" style="background:var(--warn)"></span><span>「' + esc(e.name) + '」' + e.first + '年後から・1回' + fmtWan(e.amount) + '×年' + e.perYear + '回（' + per + '）</span></li>';
+    });
+    $("chartLegend").innerHTML = leg;
+
+    // 年ごとの表（全シナリオ横並び・万円表示）
+    var byYearMaps = series.map(function(sr){
+      var mp = {};
+      sr.res.yearly.forEach(function(p){ mp[p.year] = p; });
+      return mp;
+    });
+    var yearsSet = {};
+    series.forEach(function(sr){ sr.res.yearly.forEach(function(p){ if (p.year <= showYears) yearsSet[p.year] = true; }); });
+    var yearsList = Object.keys(yearsSet).map(function(k){ return parseInt(k, 10); }).sort(function(a,b){ return a-b; });
+    var head = '<tr><th>年</th>';
+    series.forEach(function(sr){ head += '<th>' + sr.name + '</th>'; });
+    head += '<th class="bigcol">大きな出費</th></tr>';
+    $("yearHead").innerHTML = head;
+    var rows = "";
+    yearsList.forEach(function(y){
+      rows += '<tr><td>' + (y === 0 ? "開始時" : y + "年目") + "（" + (inp.age + y) + "歳）" + '</td>';
+      series.forEach(function(sr, si){
+        var p = byYearMaps[si][y];
+        if (!p) rows += '<td>―</td>';
+        else if (p.balance <= 0 && y !== 0) rows += '<td class="zero">0円</td>';
+        else rows += '<td>' + fmtWan(p.balance) + '</td>';
+      });
+      var big = byYearMaps[0][y] ? byYearMaps[0][y].big : 0;
+      rows += '<td class="bigcol">' + (big > 0 ? fmtWan(big) : '―') + '</td></tr>';
+    });
+    $("yearTable").innerHTML = rows;
+  }
+
+  function drawBreakdown(res, buckets){
+    var note = $("breakdownNote"), body = $("breakdownBody");
+    var ageNow = currentAge();
+    if (!state.split) {
+      note.textContent = "貯蓄を「指数ごとに分ける」にすると、ここに指数ごとの残高が出ます。今は「" + INDEX_NAMES[state.index] + "」でまとめて計算しています。";
+      body.innerHTML = "";
+      return;
+    }
+    note.textContent = "「中央値」パターン（各指数の中央値の年率）での内訳です。取り崩しは合計から、割合で引いています。";
+    var byYear = {};
+    res.yearly.forEach(function(p){ byYear[p.year] = p.buckets; });
+    var lastP = res.yearly[res.yearly.length-1];
+    var cols = [0, 5, 10, 15, 20, 25, 30].filter(function(y){ return byYear[y] !== undefined; });
+    if (cols.indexOf(lastP.year) < 0) cols.push(lastP.year);
+    cols.sort(function(a,b){ return a-b; });
+
+    var html = "";
+    buckets.forEach(function(b, bi){
+      html += '<div class="bd-block" style="border-left:6px solid ' + b.color + ';background:color-mix(in srgb,' + b.color + ' 6%,transparent);padding-left:12px;border-radius:0 6px 6px 0"><div class="bd-head"><span class="dot" style="background:' + b.color + '"></span><strong>' + b.name + '</strong><span class="bd-rate">年' + (b.rate*100).toFixed(1) + '%</span></div>';
+      cols.forEach(function(y){
+        var v = byYear[y] ? byYear[y][bi] : 0;
+        html += '<div class="bd-row"><span>' + (y === 0 ? "開始時" : y + "年後") + "（" + (ageNow + y) + "歳）" + '</span><strong class="' + (v <= 0 ? 'zero' : '') + '">' + (v <= 0 ? '0円' : fmtWan(v)) + '</strong></div>';
+      });
+      html += '</div>';
+    });
+    html += '<div class="bd-block"><div class="bd-head"><strong>合計</strong></div>';
+    cols.forEach(function(y){
+      var t = 0; if (byYear[y]) byYear[y].forEach(function(v){ t += v; });
+      html += '<div class="bd-row"><span>' + (y === 0 ? "開始時" : y + "年後") + "（" + (ageNow + y) + "歳）" + '</span><strong>' + fmtWan(t) + '</strong></div>';
+    });
+    html += '</div>';
+
+    var endB = lastP.buckets, endT = 0;
+    endB.forEach(function(v){ endT += v; });
+    if (endT > 0) {
+      html += '<p style="margin:16px 0 0;font-weight:700">' + (res.depleted ? "尽きた時点" : "最後") + 'の残高の割合</p><div class="bar-row">';
+      buckets.forEach(function(b, bi){
+        var pct = endB[bi] / endT * 100;
+        if (pct > 0) html += '<div style="width:' + pct.toFixed(1) + '%;background:' + b.color + '"></div>';
+      });
+      html += '</div><ul class="bar-legend">';
+      buckets.forEach(function(b, bi){
+        var pct = endT > 0 ? (endB[bi] / endT * 100) : 0;
+        html += '<li><span class="dot" style="background:' + b.color + '"></span><span>' + b.name + '：' + fmtWan(endB[bi]) + '（' + pct.toFixed(1) + '%）</span></li>';
+      });
+      html += '</ul>';
+    } else {
+      html += '<p class="sec-note" style="margin-top:12px">この条件では、最後は全ての指数が0円になります。</p>';
+    }
+    body.innerHTML = html;
+  }
+
+  function recalc(){
+    var inp = readInputs();
+    [60, 65].forEach(function(pa){
+      var w = pa - inp.age;
+      $("pensionNote" + pa).textContent = w > 0 ? "あと" + w + "年後からもらえます" : "今の年齢では、すぐにもらえます";
+    });
+    $("hintPrincipal").textContent = manHint(parseMan($("inPrincipal")));
+    $("hintLiving").textContent = manHint(inp.living);
+    $("hintPension").textContent = manHint(inp.pension);
+    $("hintWorkIncome").textContent = manHint(inp.workIncome);
+    $("workYearsNote").textContent = inp.workMonths > 0 ? "＝ あと" + (inp.workMonths / 12) + "年働きます" : "今の年齢以下なので、働く期間はありません";
+    $("hintPay").textContent = manHint(parseMoney($("payAmount")));
+    $("hintExp1").textContent = manHint(parseMoney($("exp1Amount")));
+    $("hintExp2").textContent = manHint(parseMoney($("exp2Amount")));
+    if (state.split) {
+      $("splitTotal").innerHTML = "合計（元金） <b>" + fmtWan(inp.principal) + "</b>";
+      var barHtml = "";
+      SPLIT_KEYS.forEach(function(s){
+        var v = parseMan($(s.input));
+        if (inp.principal > 0 && v > 0) barHtml += '<div style="width:' + (v / inp.principal * 100).toFixed(1) + '%;background:' + s.color + '"></div>';
+      });
+      $("splitBar").innerHTML = barHtml;
+    }
+
+    var shortfall = inp.living - inp.pension;
+    var needWhileWorking = inp.living + (inp.pay ? inp.pay.amount : 0);
+    var workTxt;
+    if (inp.workMonths > 0) {
+      var diff = inp.workIncome - needWhileWorking;
+      if (diff > 0) workTxt = inp.workUntilAge + "歳（あと" + (inp.workMonths / 12) + "年）までは月 " + fmtWan(inp.workIncome) + "の収入があり、生活費などをまかって <b>月 " + fmtWan(diff) + " 余ります（貯蓄に足します）</b>。";
+      else if (diff < 0) workTxt = inp.workUntilAge + "歳（あと" + (inp.workMonths / 12) + "年）までは月 " + fmtWan(inp.workIncome) + "の収入がありますが、生活費などに <b>月 " + fmtWan(-diff) + " 足りず、貯蓄から引きます</b>。";
+      else workTxt = inp.workUntilAge + "歳（あと" + (inp.workMonths / 12) + "年）までは月 " + fmtWan(inp.workIncome) + "の収入で、生活費などがちょうどまかなえます。";
+    } else {
+      workTxt = "今の年齢では、すでに仕事を辞めている前提です。";
+    }
+    var afterWorkTxt = "";
+    if (inp.pensionStartMonths > inp.workMonths) {
+      afterWorkTxt = "仕事を辞めてから年金が始まる（" + inp.pensionAge + "歳）までは、生活費の全額 <b>月 " + fmtWan(inp.living) + "</b> を取り崩します。";
+    }
+    var pensionTxt = shortfall > 0
+      ? "年金が始まった後は、不足分 <b>月 " + fmtWan(shortfall) + "</b> だけを取り崩します。"
+      : "年金が始まった後は、年金で生活費が足りるため<b>取り崩しは要りません</b>。";
+    $("shortfallBox").innerHTML = workTxt + afterWorkTxt + pensionTxt;
+
+    var monthlyWithPay = shortfall + (inp.pay ? inp.pay.amount : 0);
+    $("statMonthly1").textContent = inp.pay ? fmtWan(Math.max(monthlyWithPay, 0)) : fmtWan(Math.max(shortfall, 0)) + "（支払いなし）";
+    $("statMonthly2").textContent = shortfall > 0 ? fmtWan(shortfall) : "取り崩しなし";
+    var bigYear = 0;
+    inp.expenses.forEach(function(e){ if (e.repeat !== 0) bigYear += (e.amount * e.perYear) / e.repeat; });
+    var oneOff = inp.expenses.filter(function(e){ return e.repeat === 0; });
+    $("statBigYear").textContent = bigYear > 0 ? "約" + fmtWan(bigYear) + (oneOff.length ? "（＋1回だけあり）" : "") : (oneOff.length ? "1回だけのみ" : "なし");
+    $("statRate").textContent = avgRateLabel();
+
+    // 4本を同時計算：上昇が続いた時・中央値・低迷が続いた時・運用しない場合（基準）
+    var bHigh = bucketsFor("high"), bAvg = bucketsFor("avg"), bLow = bucketsFor("low"), bNone = bucketsFor("none");
+    var resHigh = simulate(inp, bHigh);
+    var resAvg = simulate(inp, bAvg);
+    var resLow = simulate(inp, bLow);
+    var resNone = simulate(inp, bNone);
+
+    $("resultLabel").textContent = "貯蓄が持つ期間";
+    $("resultBig").style.display = "none";
+    $("resultSub").textContent = (inp.workMonths > 0
+      ? "仕事は" + inp.workUntilAge + "歳まで（月" + fmtWan(inp.workIncome) + "の収入）。"
+      : "仕事はすでに辞めている前提です。")
+      + (inp.pensionStartMonths > 0
+      ? "年金は" + inp.pensionAge + "歳（あと" + (inp.pensionStartMonths / 12) + "年）から始まります。"
+      : "年金は今の年齢から入る前提です。") + "計画には「中央値」を目安にしてください。";
+    var rowsHtml = "";
+    rowsHtml += '<div class="pattern-row"><span class="chip" style="background:var(--line-good)"></span><span class="pname">上昇が続いた時<small>' + rateDesc("high", "上昇") + '</small></span><span class="pdur">' + durationPlain(resHigh.months, resHigh.depleted) + '<span class="page">' + ageText(resHigh.months, resHigh.depleted) + '</span></span></div>';
+    rowsHtml += '<div class="pattern-row main"><span class="chip" style="background:var(--line-mid)"></span><span class="pname">中央値<small>' + rateDesc("avg", "中央値") + '</small></span><span class="pdur">' + durationPlain(resAvg.months, resAvg.depleted) + '<span class="page">' + ageText(resAvg.months, resAvg.depleted) + '</span></span></div>';
+    rowsHtml += '<div class="pattern-row"><span class="chip" style="background:var(--line-bad)"></span><span class="pname">低迷が続いた時<small>' + rateDesc("low", "低迷") + '</small></span><span class="pdur">' + durationPlain(resLow.months, resLow.depleted) + '<span class="page">' + ageText(resLow.months, resLow.depleted) + '</span></span></div>';
+    rowsHtml += '<div class="pattern-row"><span class="chip" style="background:var(--line-none)"></span><span class="pname">運用しない場合<small>利回り0%</small></span><span class="pdur">' + durationPlain(resNone.months, resNone.depleted) + '<span class="page">' + ageText(resNone.months, resNone.depleted) + '</span></span></div>';
+    var plist = $("patternList");
+    plist.innerHTML = rowsHtml;
+    plist.classList.add("show");
+
+    drawChart([
+      { name: "上昇が続いた時", color: "var(--line-good)", res: resHigh, clipOk: true },
+      { name: "中央値", color: "var(--line-mid)", res: resAvg },
+      { name: "低迷が続いた時", color: "var(--line-bad)", res: resLow },
+      { name: "運用しない場合", color: "var(--line-none)", res: resNone, dashed: true }
+    ], inp);
+    drawBreakdown(resAvg, bAvg);
+  }
+
+  // 大きなボタン：計算は自動。押すと結果の場所へスクロールする
+  $("recalcBtn").addEventListener("click", function(){
+    recalc();
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("resultSection").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
+
+  // 初期表示：指数ごとに分ける
+  $("splitPrincipal").style.display = "";
+  $("singlePrincipal").style.display = "none";
+  document.querySelectorAll("#indexSeg button").forEach(function(b){ b.disabled = true; });
+  recalc();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  // アクセス数：ページが開かれた時に1回だけ数える（外部カウンター Abacus、このページ専用の名前で数える）。表示はしない
+  if (typeof fetch !== "function") return;
+  fetch("https://abacus.jasoncameron.dev/hit/qu-ribeng-sisimiyuresiyon/views", { cache: "no-store" }).catch(function(){});
+})();
+</script>
+</body>
+</html>
