@@ -96,6 +96,14 @@
   footer.site{text-align:center;color:var(--sub);font-size:15px;margin-top:32px}
   footer.site a{color:var(--accent)}
 </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9F8KSY3WTX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9F8KSY3WTX');
+</script>
 </head>
 <body>
 
@@ -217,5 +225,17 @@
   </footer>
 
 </div>
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    var a = (e.target && e.target.closest) ? e.target.closest('a') : null;
+    if(!a) return;
+    var href = a.href || '';
+    if(href.indexOf('px.a8.net') !== -1 || href.indexOf('rakuten.co.jp') !== -1){
+      if(typeof gtag === 'function'){ gtag('event','result_link_click',{link_url: href}); }
+    }
+  });
+})();
+</script>
 </body>
 </html>

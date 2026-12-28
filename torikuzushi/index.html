@@ -288,6 +288,14 @@
   .nextslots p{font-size:12.5px;line-height:1.7;margin:0}
   .nextslots .slot{white-space:nowrap}
 </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9F8KSY3WTX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9F8KSY3WTX');
+</script>
 </head>
 <body>
 <main>
@@ -1217,6 +1225,31 @@
   // アクセス数：ページが開かれた時に1回だけ数える（外部カウンター Abacus、このページ専用の名前で数える）。表示はしない
   if (typeof fetch !== "function") return;
   fetch("https://abacus.jasoncameron.dev/hit/qu-ribeng-sisimiyuresiyon/views", { cache: "no-store" }).catch(function(){});
+})();
+</script>
+<script>
+(function(){
+  var sent = false;
+  function fire(e){
+    if(sent) return;
+    var t = e.target;
+    if(!t || !t.closest || !t.closest('input,select,textarea,button')) return;
+    sent = true;
+    if(typeof gtag === 'function'){ gtag('event','calc_done',{page: 'torikuzushi'}); }
+  }
+  ['input','change','click'].forEach(function(type){ document.addEventListener(type, fire, true); });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    var a = (e.target && e.target.closest) ? e.target.closest('a') : null;
+    if(!a) return;
+    var href = a.href || '';
+    if(href.indexOf('px.a8.net') !== -1 || href.indexOf('rakuten.co.jp') !== -1){
+      if(typeof gtag === 'function'){ gtag('event','result_link_click',{link_url: href}); }
+    }
+  });
 })();
 </script>
 </body>
