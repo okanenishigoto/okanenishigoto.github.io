@@ -187,6 +187,7 @@
   .result-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--c-nikkei) 0 20%,var(--c-orukan) 20% 40%,var(--c-dow) 40% 60%,var(--c-sp500) 60% 80%,var(--c-sox) 80% 100%)}
   @media (prefers-color-scheme: dark){.result-card{background:#20456b}}
   .result-label{font-size:14px;font-weight:700;opacity:.95;margin:0;border-left:5px solid #e5bc63;padding-left:9px}
+  .closing-line{margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.35);font-size:16px;font-weight:700;line-height:1.8;text-align:center}
   .result-big{font-size:36px;font-weight:900;line-height:1.15;margin:4px 0 2px;letter-spacing:.01em}
   .result-big .small{font-size:22px}
   @media (max-width:420px){.result-big{font-size:30px}.result-big .small{font-size:19px}}
@@ -572,6 +573,7 @@
       <div class="stat"><div class="k">中央値の年率</div><div class="v" id="statRate">―</div></div>
     </div>
     <p class="result-sub">金額は万円単位で表示しています（1万円未満は四捨五入）。</p>
+    <p class="closing-line">今の数字が分かれば、これからの計画を考えられます。</p>
   </div>
 
   <!-- 次の一歩（広告）：結果の直下 -->
