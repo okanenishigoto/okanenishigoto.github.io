@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>お金・時間・人生を考える本棚｜お金に仕事をさせる人</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4f5; --card:#ffffff; --ink:#182430; --sub:#52616b;
+    --accent:#173f63; --accent-soft:#e4ecf3; --gold:#c8a24a;
+    --border:#d8dfe4; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans JP",sans-serif;font-size:18px;line-height:1.85;}
+  .wrap{max-width:880px;margin:0 auto;padding:0 16px 64px}
+  header.site{background:var(--card);border-bottom:3px solid var(--gold);
+    padding:28px 16px 24px;text-align:center}
+  header.site .name{font-size:30px;font-weight:900;letter-spacing:.02em;margin:0}
+  header.site .catch{font-size:20px;font-weight:700;color:var(--accent);margin:8px 0 2px}
+  nav.entrance{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 4px}
+  nav.entrance a{background:var(--accent-soft);color:var(--accent);text-decoration:none;
+    font-weight:900;font-size:19px;padding:14px 26px;border-radius:var(--radius)}
+  section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:30px 26px;margin-top:32px;box-shadow:0 1px 3px rgba(16,34,43,.07)}
+  h2{font-size:26px;font-weight:900;margin:0 0 10px;padding-left:14px;line-height:1.4;
+    border-left:8px solid var(--accent)}
+  p{margin:10px 0}
+  .lead{font-size:19px}
+  a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;
+    font-weight:700;font-size:18px;padding:12px 26px;border-radius:var(--radius)}
+  .calm{background:var(--accent-soft);border-radius:var(--radius);
+    padding:14px 18px;font-weight:700;margin-top:20px}
+  .disclaimer{font-size:15px;color:var(--sub);background:#f7f9fa;border:1px solid var(--border);
+    border-radius:var(--radius);padding:16px 18px}
+  .prnotice{font-size:15px;background:#fdf3e0;border:1px solid var(--gold);color:#7a5c14;
+    border-radius:var(--radius);padding:12px 16px;margin-top:18px}
+  /* 本棚カード */
+  .books{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media (max-width:640px){.books{grid-template-columns:1fr}}
+  .book{--sim:var(--accent);--sim-soft:var(--accent-soft);
+    border:2px solid var(--accent);border-radius:var(--radius);overflow:hidden;
+    background:#fff;display:flex;flex-direction:column}
+  .book h3{margin:0;background:var(--accent);color:#fff;font-size:20px;font-weight:900;
+    padding:13px 16px;line-height:1.45}
+  .book-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+  .cover{height:190px;background:var(--accent-soft);border-radius:6px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:14px;margin:0 0 14px}
+  .cover img{max-height:100%;max-width:100%;object-fit:contain}
+  .cover .cov-title{font-weight:900;font-size:19px;line-height:1.5}
+  .cover .cov-author{display:block;font-weight:400;font-size:14px;color:var(--sub);margin-top:6px}
+  .book .for{font-weight:900;font-size:17px;margin:0 0 8px}
+  .book .title{font-size:20px;font-weight:900;line-height:1.5;margin:0 0 4px}
+  .book .meta{font-size:15px;color:var(--sub);margin:0 0 10px}
+  .book .desc{font-size:16px;margin:0 0 12px}
+  .book .pub{font-size:15px;margin:0 0 4px}
+  .book .pub a{color:var(--accent)}
+  .nextstep{margin-top:12px;background:var(--sim-soft);border-left:6px solid var(--sim);
+    border-radius:var(--radius);padding:14px 16px}
+  .nextstep .ns-label{font-weight:900;font-size:15px;color:var(--sim)}
+  .nextstep p{font-size:15px;line-height:1.7;margin:6px 0 0}
+  .nextstep a{font-weight:900;color:var(--ink)}
+  .buy{margin-top:auto;padding-top:16px}
+  .buy .btn{font-size:17px;padding:11px 22px}
+  .prtag{background:#fdf3e0;border:1px solid var(--gold);color:#7a5c14;
+    font-weight:700;font-size:12px;padding:1px 8px;border-radius:4px;margin-left:8px;
+    vertical-align:middle}
+  .simlinks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  @media (max-width:640px){.simlinks{grid-template-columns:1fr}}
+  .simlinks a{display:block;background:var(--accent);color:#fff;text-decoration:none;
+    font-weight:900;font-size:18px;text-align:center;padding:14px;border-radius:var(--radius)}
+  footer.site{text-align:center;color:var(--sub);font-size:15px;margin-top:32px}
+  footer.site a{color:var(--accent)}
+</style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9F8KSY3WTX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-9F8KSY3WTX');
+</script>
+</head>
+<body>
+
+<header class="site">
+  <p class="name">お金に仕事をさせる人</p>
+  <p class="catch">お金・時間・人生を考える本棚</p>
+  <nav class="entrance">
+    <a href="../index.html">トップへ戻る</a>
+    <a href="../index.html#simulators">無料シミュレーター</a>
+    <a href="../about.html">このチャンネルについて</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2>お金・時間・人生を考える本棚</h2>
+    <p class="lead">お金を増やすことだけが、人生の目的ではありません。将来の不安を減らし、大切な人と過ごす時間や、やりたいことを選べるようになること。ここでは、お金との付き合い方を考えるための9冊をご紹介します。</p>
+    <p class="lead"><strong>すべて読む必要はありません。今の自分に必要な一冊から。</strong></p>
+    <p>今の自分の課題に合う見出しから、選んでください。紹介文は、出版社の公開情報をもとに書いた独自の文章です。読了した感想ではありません。</p>
+    <p class="prnotice">当ページには広告（アフィリエイトリンク）が含まれます。リンク経由の購入により運営者が報酬を受け取る場合があります。</p>
+
+    <div class="books">
+
+      <article class="book">
+        <h3>老後が不安</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/4019/9784866804019_1_2.jpg" alt="50代のお金の不安が消える本の書影" loading="lazy" /></p>
+          <p class="for">老後に必要なお金を、自分の数字で考えたい方へ。</p>
+          <p class="title">50代のお金の不安が消える本</p>
+          <p class="meta">野尻哲史／フォレスト出版（2026年）</p>
+          <p class="desc">60代への調査や実際の生活例をもとに、退職後の生活費や働き方、年金、貯めた資産の使い方を考える本です。漠然とした不安を一つずつ整理し、自分に合った老後の計画を立てたい方に向いています。</p>
+          <p class="pub"><a href="https://www.forestpub.co.jp/author/nojiri_satoshi/book/866804019" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="https://muse.ai/s/lao-hou-zi-jin-simiyureta-xvxe6xzcxncidxcj/hagFqE2mgvrn3VGR-Gjemf3wVprCJ9Xw9NM6PzAutqQ">老後資金シミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18845161%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>50代から間に合うか</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/7928/9784074637928_1_3.jpg" alt="50代からでも遅くない！ じぶん年金毎月10万円のつくり方の書影" loading="lazy" /></p>
+          <p class="for">今からできる老後への準備を考えたい方へ。</p>
+          <p class="title">50代からでも遅くない！ じぶん年金毎月10万円のつくり方</p>
+          <p class="meta">菱田雅生（イラスト：ヤギワタル）／主婦の友社（2026年）</p>
+          <p class="desc">公的年金を補うために、NISAやiDeCoを活用した資産形成と、老後の受け取り方を学ぶ本です。目標に届かない場合の対策も紹介されています。毎月10万円は目標の一例であり、必要な準備や結果は人によって異なります。</p>
+          <p class="pub"><a href="https://books.shufunotomo.co.jp/book/b10206762.html" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="../nisa/">NISA積立シミュレーター</a>と<a href="https://muse.ai/s/lao-hou-zi-jin-simiyureta-xvxe6xzcxncidxcj/hagFqE2mgvrn3VGR-Gjemf3wVprCJ9Xw9NM6PzAutqQ">老後資金シミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18864976%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>始めたけど合っているか</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/3302/9784295023302_1_3.jpg" alt="私が投資したNISA・iDeCoのお金、このままで大丈夫？の書影" loading="lazy" /></p>
+          <p class="for">始めた投資を、理解しながら続けたい方へ。</p>
+          <p class="title">私が投資したNISA・iDeCoのお金、このままで大丈夫？</p>
+          <p class="meta">塚本俊太郎／インプレス（2025年）</p>
+          <p class="desc">NISAやiDeCoを始めた人が抱きやすい疑問を、質問と回答の形式で整理する本です。投資商品の選び方や値下がりへの向き合い方、資産を取り崩す際の考え方などを学び、自分の運用を見直す手がかりにできます。</p>
+          <p class="pub"><a href="https://book.impress.co.jp/books/1125101043" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="../nisa/">NISA積立シミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18401726%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>子供に何を残すか</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/5298/9784478125298_1_2.jpg" alt="余命1年の投資家がわが子に語る「お金」と「人生」で後悔しない10の教えの書影" loading="lazy" /></p>
+          <p class="for">大切な人に、お金とともに何を伝えるか考えたい方へ。</p>
+          <p class="title">余命1年の投資家がわが子に語る「お金」と「人生」で後悔しない10の教え</p>
+          <p class="meta">ジョナサン・クレメンツ（訳：児島修）／ダイヤモンド社（2026年）</p>
+          <p class="desc">限られた時間の中で、著者が子供たちに伝えようとしたお金と人生の考え方をまとめた本です。貯蓄や投資、使い方を通じて、財産だけでなく、大切にしてきた価値観をどう次の世代へ伝えるかを考えるきっかけになります。</p>
+          <p class="pub"><a href="https://www.diamond.co.jp/book/9784478125298.html" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="https://muse.ai/s/lao-hou-zi-jin-simiyureta-xvxe6xzcxncidxcj/hagFqE2mgvrn3VGR-Gjemf3wVprCJ9Xw9NM6PzAutqQ">老後資金シミュレーター</a>で、必要な備えを考えてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18816547%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>仕組みから学びたい</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/1670/9784022951670.jpg" alt="全面改訂 第3版 ほったらかし投資術の書影" loading="lazy" /></p>
+          <p class="for">投資の仕組みをシンプルにしたい方へ。</p>
+          <p class="title">全面改訂 第3版 ほったらかし投資術</p>
+          <p class="meta">山崎元・水瀬ケンイチ／朝日新聞出版（2022年）</p>
+          <p class="desc">インデックス投資を中心に、複雑な運用を避けて長く続ける考え方を学べる一冊。何から始めればよいのか、どんな仕組みなら無理なく続けられるのかを整理したい人に向いています。新NISA関連は出版社の追加資料と現行制度も確認しましょう。</p>
+          <p class="pub"><a href="https://publications.asahi.com/product/23441.html" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="../nisa/">NISA積立シミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F17040271%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>続ける力</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/6982/9784478116982_1_2.jpg" alt="JUST KEEP BUYING 自動的に富が増え続ける「お金」と「時間」の法則の書影" loading="lazy" /></p>
+          <p class="for">時間を味方につける考え方を知りたい方へ。</p>
+          <p class="title">JUST KEEP BUYING 自動的に富が増え続ける「お金」と「時間」の法則</p>
+          <p class="meta">ニック・マジューリ／ダイヤモンド社（2023年）</p>
+          <p class="desc">貯蓄と投資をデータから考える本です。将来の値動きを当てることにこだわるより、自分が継続できる仕組みを考えるきっかけになります。投資には損失の可能性があり、書名は将来の成果を保証するものではありません。</p>
+          <p class="pub"><a href="https://www.diamond.co.jp/book/9784478116982.html" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="../nisa/">NISA積立シミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F17490187%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>お金との付き合い方</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/4131/9784478114131_1_2.jpg" alt="サイコロジー・オブ・マネー 一生お金に困らない「富」のマインドセットの書影" loading="lazy" /></p>
+          <p class="for">相場に振り回されず、自分の基準を持ちたい方へ。</p>
+          <p class="title">サイコロジー・オブ・マネー 一生お金に困らない「富」のマインドセット</p>
+          <p class="meta">モーガン・ハウセル／ダイヤモンド社（2021年）</p>
+          <p class="desc">お金との付き合い方には、知識だけでなく感情や経験も関係しています。周囲と比較して焦ったり、計画が崩れたりする場面を想定し、自分に合う判断基準や余裕を考えるための一冊です。</p>
+          <p class="pub"><a href="https://www.diamond.co.jp/book/9784478114131.html" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="https://muse.ai/s/lao-hou-zi-jin-simiyureta-xvxe6xzcxncidxcj/hagFqE2mgvrn3VGR-Gjemf3wVprCJ9Xw9NM6PzAutqQ">老後資金シミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F16915229%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>投資の原則</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/9119/9784532359119_1_2.jpg" alt="敗者のゲーム（原著第8版）の書影" loading="lazy" /></p>
+          <p class="for">大きな失敗を避ける運用を考えたい方へ。</p>
+          <p class="title">敗者のゲーム（原著第8版）</p>
+          <p class="meta">チャールズ・エリス／日本経済新聞出版（2022年）</p>
+          <p class="desc">市場の予測に頼りすぎず、リスクやコスト、資産配分、長期の運用方針を考える本です。資産を積み上げてきた人が、これからも無理なく運用を続けるには何を重視すべきか、考える材料になります。</p>
+          <p class="pub"><a href="https://bookplus.nikkei.com/atcl/catalog/2022/9784532359119/" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="../torikuzushi/">取り崩しシミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F16973485%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+      <article class="book">
+        <h3>お金の使い方</h3>
+        <div class="book-body">
+          <p class="cover"><img src="https://thumbnail.image.rakuten.co.jp/@0_mall/book/cabinet/9687/9784478109687.jpg" alt="DIE WITH ZERO 人生が豊かになりすぎる究極のルールの書影" loading="lazy" /></p>
+          <p class="for">貯めたお金を、いつ、何に使うか考えたい方へ。</p>
+          <p class="title">DIE WITH ZERO 人生が豊かになりすぎる究極のルール</p>
+          <p class="meta">ビル・パーキンス／ダイヤモンド社（2020年）</p>
+          <p class="desc">お金を残すことだけではなく、体力や年齢によって変わる経験の価値にも目を向ける本です。老後資金や医療・介護への備えを考慮しながら、今しかできないことにどう時間とお金を配分するか、考えるきっかけになります。</p>
+          <p class="pub"><a href="https://www.diamond.co.jp/book/9784478109687.html" target="_blank" rel="noopener">出版社のページ</a></p>
+          <div class="nextstep">
+            <span class="ns-label">次の一歩</span>
+            <p><a href="https://muse.ai/s/lao-hou-zi-jin-simiyureta-xvxe6xzcxncidxcj/hagFqE2mgvrn3VGR-Gjemf3wVprCJ9Xw9NM6PzAutqQ">老後資金シミュレーター</a>と<a href="../torikuzushi/">取り崩しシミュレーター</a>で、自分の数字を確かめてみる</p>
+          </div>
+          <p class="buy"><a class="btn" href="https://hb.afl.rakuten.co.jp/ichiba/5b9b3129.f810d192.5b9b312a.6b78d6b7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F16433838%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="sponsored nofollow noopener">楽天ブックスで見る</a><span class="prtag">PR</span></p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <h2>自分の数字で、確かめてみませんか</h2>
+    <p>本で学んだことを、自分の数字で確かめてみませんか。積立・現金の目減り・老後資金・取り崩しのシミュレーターは無料です。</p>
+    <div class="simlinks">
+      <a href="../genkin/">現金の目減りシミュレーター</a>
+      <a href="../nisa/">NISA積立シミュレーター</a>
+      <a href="https://muse.ai/s/lao-hou-zi-jin-simiyureta-xvxe6xzcxncidxcj/hagFqE2mgvrn3VGR-Gjemf3wVprCJ9Xw9NM6PzAutqQ">老後資金シミュレーター</a>
+      <a href="../torikuzushi/">取り崩しシミュレーター</a>
+    </div>
+    <p class="calm">計算できれば、次の一歩が見えます。結果は目安です。慌てて決めなくて大丈夫です。</p>
+  </section>
+
+  <section>
+    <h2>広告・PR表記と免責事項</h2>
+    <div class="disclaimer">
+      <p>このページの「楽天ブックスで見る」リンクは、楽天アフィリエイトの広告リンクです。リンク経由の購入により、運営者が報酬を受け取る場合があります。</p>
+      <p>紹介文は出版社の公開情報をもとに書いた独自の文章で、読了した感想ではありません。価格や在庫は変わることがあります。最新の情報は、リンク先でご確認ください。</p>
+      <p>投資には価格の変動などによる損失のリスクがあります。本の内容は、将来の運用成果を保証するものではありません。最終的な判断は、ご自身の責任で行ってください。</p>
+    </div>
+  </section>
+
+  <footer class="site">
+    <p>
+      <a href="https://www.youtube.com/@okanenishigoto">YouTube</a>／
+      <a href="https://note.com/okanenishigoto">note</a>／
+      <a href="https://www.instagram.com/okanenishigoto/">Instagram</a>／
+      TikTok（@okanenishigoto）
+    </p>
+    <p>お問い合わせは、各媒体のコメント欄へお願いします。</p>
+    <p>更新日：2026年12月31日</p>
+  </footer>
+
+</div>
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    var a = (e.target && e.target.closest) ? e.target.closest('a') : null;
+    if(!a) return;
+    var href = a.href || '';
+    if(href.indexOf('px.a8.net') !== -1 || href.indexOf('rakuten.co.jp') !== -1){
+      if(typeof gtag === 'function'){ gtag('event','result_link_click',{link_url: href}); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
