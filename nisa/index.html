@@ -159,6 +159,7 @@
   .result-card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--line-good) 0 33%,var(--line-mid) 33% 66%,var(--line-bad) 66% 100%)}
   @media (prefers-color-scheme: dark){.result-card{background:#175739}}
   .result-label{font-size:14px;font-weight:700;opacity:.95;margin:0 0 4px;border-left:5px solid #e5bc63;padding-left:9px}
+  .closing-line{margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.35);font-size:16px;font-weight:700;line-height:1.8;text-align:center}
   .res-row{border-top:1px solid rgba(255,255,255,.22);padding:10px 0 8px}
   .res-row:first-of-type{border-top:none}
   .res-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -327,6 +328,7 @@
       <div class="res-amount" id="finalPrincipal">—</div>
     </div>
     <p class="result-sentence" id="resultSentence"></p>
+    <p class="closing-line">今の数字が分かれば、これからの計画を考えられます。</p>
   </div>
 
   <!-- 次の一歩（広告）：結果の直下 -->
